@@ -245,3 +245,8 @@ npm install
 npm run seed
 npm start
 ```
+
+## Live deployments
+
+- Vercel frontend: https://public-psi-flame-95.vercel.app
+- Render backend: Deployment must be created from `render.yaml`
