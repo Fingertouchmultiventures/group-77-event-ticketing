@@ -4,7 +4,7 @@ const quantity = document.getElementById("tierQty");
 let selected = null;
 
 async function load() {
-  const response = await fetch("/api/tiers");
+  const response = await fetch(`${window.G77_API_BASE}/api/tiers`);
   if (!response.ok) return;
   render(await response.json());
 }

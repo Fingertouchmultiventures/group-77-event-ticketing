@@ -38,7 +38,7 @@ async function load() {
     sort: sort.value,
   });
   try {
-    const response = await fetch(`/api/events?${params}`);
+    const response = await fetch(`${window.G77_API_BASE}/api/events?${params}`);
     if (!response.ok) throw new Error("API unavailable");
     render(await response.json());
   } catch {

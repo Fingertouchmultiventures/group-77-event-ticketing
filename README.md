@@ -249,4 +249,4 @@ npm start
 ## Live deployments
 
 - Vercel frontend: https://public-psi-flame-95.vercel.app
-- Render backend: Deployment must be created from `render.yaml`
+- Render backend: https://group-77-event-ticketing.onrender.com

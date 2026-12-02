@@ -19,7 +19,7 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
     password: document.getElementById("signupPassword").value,
     role: document.getElementById("signupRole").value,
   };
-  const response = await fetch("/api/auth/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  const response = await fetch(`${window.G77_API_BASE}/api/auth/signup`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   const data = await response.json();
   if (!response.ok) return show(error, data.message);
   localStorage.setItem("g77_token", data.token);
@@ -35,7 +35,7 @@ document.getElementById("loginForm").addEventListener("submit", async (event) =>
     email: document.getElementById("loginEmail").value.trim(),
     password: document.getElementById("loginPassword").value,
   };
-  const response = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  const response = await fetch(`${window.G77_API_BASE}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   const data = await response.json();
   if (!response.ok) return show(error, data.message);
   localStorage.setItem("g77_token", data.token);

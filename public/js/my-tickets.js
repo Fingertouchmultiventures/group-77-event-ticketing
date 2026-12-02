@@ -4,7 +4,7 @@ const token = localStorage.getItem("g77_token");
 async function load() {
   let tickets = [];
   try {
-    const response = await fetch("/api/my/tickets", { headers: { Authorization: `Bearer ${token}` } });
+    const response = await fetch(`${window.G77_API_BASE}/api/my/tickets`, { headers: { Authorization: `Bearer ${token}` } });
     if (response.ok) tickets = await response.json();
   } catch {}
   if (!tickets.length) {
