@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sign in — Group 77</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<header class="header"><a class="logo" href="/"><span class="logo-badge">77</span> Group 77</a></header>
+<main class="section auth-grid">
+  <section class="auth-card"><h2>Create account</h2><p id="signupError" class="error" hidden></p><p id="signupSuccess" class="success" hidden></p>
+    <form id="signupForm">
+      <label>Name<input id="signupName" required></label><label>Email<input id="signupEmail" type="email" required></label>
+      <label>Password<input id="signupPassword" type="password" minlength="8" required></label>
+      <label>Role<select id="signupRole"><option value="attendee">Attendee</option><option value="organizer">Organizer</option><option value="staff">Staff</option></select></label>
+      <button class="btn btn-gold" type="submit">Sign up</button>
+    </form>
+  </section>
+  <section class="auth-card"><h2>Sign in</h2><p id="loginError" class="error" hidden></p>
+    <form id="loginForm"><label>Email<input id="loginEmail" type="email" required></label><label>Password<input id="loginPassword" type="password" required></label><button class="btn btn-gold" type="submit">Sign in</button></form>
+  </section>
+</main>
+<script type="module" src="/js/auth.js"></script>
+</body></html>

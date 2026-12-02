@@ -1,0 +1,247 @@
+# Group 77 Event Ticketing
+
+Group 77 Event Ticketing is a JavaScript-based event discovery and ticket booking
+project for Nigerian events. It uses mock payments and does not move real money.
+
+## Project Integrity
+
+- The team is responsible for reviewing, understanding, and completing every part
+  of this submission.
+- Work submitted under the team account must reflect the team's own code,
+  research, testing, and contribution.
+- No third-party text or code should be copied without its required licence or
+  attribution.
+- AI-detection results should not be presented as proof of authorship. Automated
+  detectors are not reliable. The safer basis for a good submission is honest team
+  work, source control history, and understandable, tested implementation.
+
+## Team
+
+- Ademola Kehinde - Group Leader, coordination, documentation, and backend
+- Spectre - frontend and backend
+
+## User Stories
+
+### US-01: Discover events
+
+As an attendee, I want to search and filter published events so that I can find
+an event that suits my interests and budget.
+
+**Given** an attendee opens the event page
+
+**When** the attendee enters a search term, city, maximum price, or sort option
+
+**Then** the system shows matching published events
+
+**Done when**
+- The event list is displayed.
+- Search, city, price, and sorting filters work.
+- No unpublished events are shown.
+- An empty state is shown when no event matches.
+
+### US-02: View ticket tiers
+
+As an attendee, I want to view a tier's price and available quantity so that I
+can choose a suitable ticket.
+
+**Given** a published event has one or more ticket tiers
+
+**When** the attendee opens the event
+
+**Then** the tier name, price, capacity, and seats left are displayed
+
+**Done when**
+- Tier details are accurate.
+- Seats left excludes already sold tickets.
+- Sold-out tiers are clearly marked.
+
+### US-03: Create an account
+
+As a visitor, I want to sign up with a valid account so that I can make bookings.
+
+**Given** the visitor has opened the sign-up page
+
+**When** valid name, email, password, and role values are submitted
+
+**Then** the account is created and the visitor receives an authenticated session
+
+**Done when**
+- Required fields are validated.
+- Passwords must contain at least eight characters.
+- Duplicate email addresses are rejected.
+- Passwords are stored only as secure hashes.
+
+### US-04: Reserve a ticket
+
+As an attendee, I want to reserve seats before checkout so that they are held
+for me while I complete payment.
+
+**Given** the attendee is signed in and enough seats remain
+
+**When** the attendee reserves a positive quantity of a ticket tier
+
+**Then** a pending booking is created for ten minutes
+
+**Done when**
+- Quantity must be a positive integer.
+- Sold-out or over-capacity quantities are rejected.
+- The booking reference is unique.
+- Reserved seats are deducted from availability.
+- The booking expires after ten minutes.
+
+### US-05: Pay for a reservation
+
+As an attendee, I want to complete a mock payment so that my ticket becomes paid.
+
+**Given** the attendee has a pending, unexpired booking
+
+**When** the attendee submits mock payment
+
+**Then** the booking changes to paid and a mock payment reference is recorded
+
+**Done when**
+- Only the booking owner can pay.
+- Expired bookings cannot be paid.
+- Real currency is never charged.
+- A successful mock payment reference is returned.
+
+### US-06: Cancel a ticket
+
+As an attendee, I want to cancel a paid booking so that I can receive the
+refund allowed by the event policy.
+
+**Given** the attendee owns a paid booking
+
+**When** the attendee cancels before the event
+
+**Then** the booking is cancelled and the eligible refund is returned
+
+**Done when**
+- Cancellation is limited to paid bookings.
+- More than seven days before an event receives 100%.
+- Two to seven days before an event receives 50%.
+- Less than two days before an event receives 0%.
+- Cancelled seats are released back to inventory.
+
+### US-07: Join a waitlist
+
+As an attendee, I want to join a sold-out tier waitlist so that I can receive
+the next available seat.
+
+**Given** a ticket tier is sold out
+
+**When** the attendee joins its waitlist
+
+**Then** the attendee is added in queue position order
+
+**Done when**
+- Duplicate active waitlist entries are rejected.
+- Queue positions are assigned in joining order.
+- The next waiting attendee receives a fifteen-minute offer.
+- Expired offers move on to the next attendee.
+
+### US-08: Check in an attendee
+
+As event staff, I want to scan a ticket QR code so that valid paid tickets are
+checked in once.
+
+**Given** a staff member is signed in and a ticket QR code is provided
+
+**When** the QR code is scanned
+
+**Then** the valid paid booking is recorded as checked in
+
+**Done when**
+- Invalid QR signatures are rejected.
+- Unknown or unpaid bookings are rejected.
+- Repeat scans are rejected.
+- Successful check-in records the staff member and scan time.
+
+### US-09: Manage event bookings
+
+As an organizer, I want to view bookings for my events so that I can monitor sales.
+
+**Given** an organizer is signed in
+
+**When** the organizer requests their booking list
+
+**Then** only bookings for events owned by that organizer are returned
+
+**Done when**
+- Unauthorized roles cannot access organizer bookings.
+- Booking totals and attendee details are accurate.
+
+## Build Levels
+
+### Level 1: Foundation
+
+- Initialize the Node.js JavaScript project.
+- Define domain errors, identifiers, booking states, inventory helpers, and
+  waitlist behaviour.
+- Create the event, ticket tier, and configuration data.
+
+### Level 2: Data and Domain
+
+- Create the SQLite schema.
+- Seed published events and ticket tiers.
+- Implement sorting and event lookup.
+- Add password hashing and signed session tokens.
+
+### Level 3: Application Services
+
+- Implement signup and login.
+- Implement event browsing.
+- Implement booking, mock payment, cancellation, and refund behaviour.
+- Implement waitlist offers and ticket check-in.
+
+### Level 4: HTTP API
+
+- Expose authentication, event, booking, waitlist, and organizer routes.
+- Apply authentication and role checks.
+- Return consistent JSON errors and status codes.
+- Serve the public web interface.
+
+### Level 5: User Interface
+
+- Build responsive event discovery and filtering views.
+- Build account screens.
+- Build booking and ticket views.
+- Provide clear sold-out, success, validation, and error states.
+
+### Level 6: Verification and Delivery
+
+- Run domain, service, API, and UI tests.
+- Run the seed and demo scripts.
+- Verify startup and health endpoints.
+- Prepare the deployment configuration.
+
+## What Is Done
+
+- [x] Project scope and team roles are defined.
+- [x] User stories and Given/When/Then scenarios are documented.
+- [x] Ticket tiers and event data are implemented.
+- [x] Domain inventory, refund, waitlist, and booking state logic is implemented.
+- [x] SQLite schema and seed script are implemented.
+- [x] Authentication and signed token helpers are implemented.
+- [x] Event, booking, waitlist, and check-in routes are implemented.
+- [x] Static event discovery and role pages are implemented.
+- [x] Focused domain and utility tests are implemented.
+- [ ] End-to-end browser testing remains to be run by the team.
+- [ ] Live Render and Vercel URLs remain to be deployed and recorded.
+
+## Capstone Documentation
+
+- [Nine build milestones](docs/milestones.md)
+- [User stories and acceptance criteria](docs/user-stories.md)
+- [AI and build log](docs/ai-log.md)
+- [Architecture](docs/architecture.md)
+- [API summary](docs/openapi.md)
+- [Cover page](docs/cover-page.md)
+
+## Run Locally
+
+```bash
+npm install
+npm run seed
+npm start
+```

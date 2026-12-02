@@ -1,0 +1,19 @@
+export class DomainError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+export const Errors = {
+  soldOut: () => new DomainError("SOLD_OUT", "No seats left for this tier."),
+  notFound: (what = "Item") => new DomainError("NOT_FOUND", `${what} was not found.`),
+  validation: (message) => new DomainError("VALIDATION_ERROR", message),
+  forbidden: () => new DomainError("FORBIDDEN", "You are not allowed to do this."),
+  unauthorized: () => new DomainError("UNAUTHORIZED", "Please sign in first."),
+  expired: () => new DomainError("EXPIRED", "This booking or offer has expired."),
+  alreadyCheckedIn: () => new DomainError("ALREADY_CHECKED_IN", "This ticket was already checked in."),
+  alreadyInWaitlist: () => new DomainError("ALREADY_IN_WAITLIST", "You are already on this waitlist."),
+  paymentFailed: () => new DomainError("PAYMENT_FAILED", "Mock payment failed. Please try again."),
+  badSignature: () => new DomainError("BAD_SIGNATURE", "This QR code is not valid."),
+};
