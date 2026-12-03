@@ -10,7 +10,7 @@ export const config = {
     { minDays: 2, percent: 50, label: "2 to 7 days = 50%" },
     { minDays: 0, percent: 0, label: "Less than 2 days = 0%" },
   ],
-  cities: ["Lagos", "Abuja", "Ibadan", "Port Harcourt"],
+  cities: ["Lagos", "Abuja", "Ibadan", "Online"],
   roles: ["attendee", "organizer", "staff"],
   team: [
     { name: "Ademola Kehinde", github: "fingertouchmultiverse", email: "princeademoladebayo@gmail.com", role: "Group Leader / Coordination + Docs + Backend" },

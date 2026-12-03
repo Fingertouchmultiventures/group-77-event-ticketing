@@ -1,6 +1,6 @@
 import { initDb, db } from "../src/lib/db.js";
 import { eventsData } from "../data/events.js";
-import { ticketTiers } from "../data/ticketTiers.js";
+import { getEventTierPriceKobo, ticketTiers } from "../data/ticketTiers.js";
 import { hashPassword } from "../src/lib/auth.js";
 
 initDb();
@@ -17,31 +17,13 @@ for (const event of eventsData) {
   }
 }
 
-const renamedEventIds = new Map([
-  ["evt-abuja-tech", "evt-dsa-tech-masterclass"],
-  ["evt-ibadan-book-art", "evt-ibadan-book-discovery"],
-  ["evt-lagos-comedy", "evt-broda-shaggi-comedy"],
-]);
-
 const demoUsers = [
-  { id: "organizer-77", name: "Demo Organizer", email: "organizer@g77.local", role: "organizer" },
+  { id: "organizer-77", name: "Ademola Kehinde", email: "organizer@g77.local", role: "organizer" },
   { id: "staff-77", name: "Demo Staff", email: "staff@g77.local", role: "staff" },
 ];
 
 db.exec("BEGIN IMMEDIATE");
 try {
-  for (const [oldId, currentId] of renamedEventIds) {
-    const oldEvent = db.prepare(`SELECT id FROM events WHERE id=?`).get(oldId);
-    const currentEvent = db.prepare(`SELECT id FROM events WHERE id=?`).get(currentId);
-    if (oldEvent && !currentEvent) {
-      db.prepare(`UPDATE events SET id=? WHERE id=?`).run(currentId, oldId);
-      db.prepare(`UPDATE ticket_tiers SET event_id=? WHERE event_id=?`).run(currentId, oldId);
-    } else if (oldEvent) {
-      db.prepare(`UPDATE events SET status='archived' WHERE id=?`).run(oldId);
-      db.prepare(`UPDATE ticket_tiers SET is_active=0 WHERE event_id=?`).run(oldId);
-    }
-  }
-
   const currentEventIds = eventsData.map((event) => event.id);
   const currentEventPlaceholders = currentEventIds.map(() => "?").join(",");
   db.prepare(`UPDATE events SET status='archived'
@@ -54,13 +36,17 @@ try {
     )`).run();
 
   for (const event of eventsData) {
-    db.prepare(`INSERT INTO events (id, organizer_id, title, description, venue, city, starts_at, status, image)
-      VALUES (?,?,?,?,?,?,?,?,?)
+    db.prepare(`INSERT INTO events
+      (id, organizer_id, organizer_name, title, description, category, venue, city, starts_at, ends_at, schedule, status, image)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(id) DO UPDATE SET organizer_id=excluded.organizer_id, title=excluded.title,
-        description=excluded.description, venue=excluded.venue, city=excluded.city,
-        starts_at=excluded.starts_at, status=excluded.status, image=excluded.image`).run(
-        event.id, "organizer-77", event.title, event.category, event.venue, event.city,
-        event.startsAt, "published", event.image,
+        organizer_name=excluded.organizer_name, description=excluded.description,
+        category=excluded.category, venue=excluded.venue, city=excluded.city,
+        starts_at=excluded.starts_at, ends_at=excluded.ends_at, schedule=excluded.schedule,
+        status=excluded.status, image=excluded.image`).run(
+        event.id, "organizer-77", event.organizerName, event.title, event.description,
+        event.category, event.venue, event.city, event.startsAt, event.endsAt || null,
+        event.schedule || null, event.status, event.image,
       );
 
     const activeTierIds = [];
@@ -68,13 +54,17 @@ try {
       const tier = tiersById.get(tierId);
       const existingTier = db.prepare(`SELECT id FROM ticket_tiers WHERE event_id=? AND name=?`).get(event.id, tier.name);
       const dbTierId = existingTier?.id || `${event.id}:${tier.slug}`;
-      const sold = event.id === "evt-lagos-gospel" && tier.slug === "regular" ? tier.capacity : 0;
+      const priceKobo = getEventTierPriceKobo(event, tier);
       activeTierIds.push(dbTierId);
-      db.prepare(`INSERT INTO ticket_tiers (id, event_id, name, price_kobo, capacity, sold, is_active)
-        VALUES (?,?,?,?,?,?,1)
-        ON CONFLICT(id) DO UPDATE SET name=excluded.name, price_kobo=excluded.price_kobo,
-          capacity=MAX(excluded.capacity, ticket_tiers.sold), is_active=1`).run(
-          dbTierId, event.id, tier.name, tier.priceKobo, tier.capacity, sold,
+      db.prepare(`INSERT INTO ticket_tiers
+        (id, event_id, name, description, price_kobo, capacity, sold, is_active, seats_per_unit)
+        VALUES (?,?,?,?,?,?,0,1,?)
+        ON CONFLICT(id) DO UPDATE SET name=excluded.name, description=excluded.description,
+          price_kobo=excluded.price_kobo,
+          capacity=MAX(excluded.capacity, ticket_tiers.sold), is_active=1,
+          seats_per_unit=excluded.seats_per_unit`).run(
+          dbTierId, event.id, tier.name, tier.description, priceKobo, tier.capacity,
+          tier.seatsPerUnit || 1,
         );
     }
     if (activeTierIds.length) {

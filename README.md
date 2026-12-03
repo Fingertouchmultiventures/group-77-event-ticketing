@@ -47,11 +47,14 @@ can choose a suitable ticket.
 
 **When** the attendee opens the event
 
-**Then** the tier name, price, capacity, and seats left are displayed
+**Then** the tier name, event-specific price, availability, and table size are displayed
 
 **Done when**
-- Tier details are accurate.
-- Seats left excludes already sold tickets.
+- Tier prices reflect the event's starting price and the selected ticket type.
+- Table totals do not exceed the per-person price multiplied by table size.
+- Remaining inventory distinguishes ticket seats from table packages.
+- General is the early-entry price; Regular is 25% above that event's base.
+- VIP, Emerald, and Sapphire are table packages for 8, 10, and 12 guests.
 - Sold-out tiers are clearly marked.
 
 ### US-03: Create an account
