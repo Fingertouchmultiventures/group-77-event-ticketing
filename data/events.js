@@ -22,7 +22,7 @@ export const eventsData = [
     organizerName: "Ademola Kehinde",
     basePriceKobo: 500000,
     status: "published",
-    image: "https://www.eventbrite.com/_next/image?url=https%3A%2F%2Fimg.evbuc.com%2Fhttps%253A%252F%252Fcdn.evbuc.com%252Fimages%252F1197412867%252F3007551180676%252F1%252Foriginal.20261106-090220%3Fcrop%3Dfocalpoint%26fit%3Dcrop%26w%3D1880%26auto%3Dformat%252Ccompress%26q%3D75%26sharp%3D10%26fp-x%3D0.5%26fp-y%3D0.5%26s%3D03266b15965f095fc9f38cc350f28b64&w=940&q=75",
+    image: "/images/aso-oke-fest.png",
     tierIds: physicalTierIds,
   },
   {
@@ -37,7 +37,7 @@ export const eventsData = [
     organizerName: "Ademola Kehinde",
     basePriceKobo: 1200000,
     status: "published",
-    image: "https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=800",
+    image: "/images/magic-of-christmas.png",
     tierIds: physicalTierIds,
   },
   {
@@ -82,7 +82,7 @@ export const eventsData = [
     organizerName: "Ademola Kehinde",
     basePriceKobo: 300000,
     status: "published",
-    image: "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800",
+    image: "/images/water-stage-play.png",
     tierIds: physicalTierIds,
   },
   {
@@ -96,7 +96,7 @@ export const eventsData = [
     organizerName: "Ademola Kehinde",
     basePriceKobo: 200000,
     status: "published",
-    image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800",
+    image: "/images/music-rave-dele-omo-woli.png",
     tierIds: physicalTierIds,
   },
   {

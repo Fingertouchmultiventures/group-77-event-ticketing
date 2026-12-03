@@ -77,3 +77,11 @@ test("every event has the named organizer and references existing tiers", () => 
     }
   }
 });
+
+test("the provided event images map to the matching events", () => {
+  const imageByEventId = Object.fromEntries(eventsData.map((event) => [event.id, event.image]));
+  assert.equal(imageByEventId["evt-aso-oke-fest"], "/images/aso-oke-fest.png");
+  assert.equal(imageByEventId["evt-water-stage-play"], "/images/water-stage-play.png");
+  assert.equal(imageByEventId["evt-magic-of-christmas"], "/images/magic-of-christmas.png");
+  assert.equal(imageByEventId["evt-music-rave-dele-omo-woli"], "/images/music-rave-dele-omo-woli.png");
+});

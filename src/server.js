@@ -19,6 +19,7 @@ const mime = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".json": "application/json",
+  ".png": "image/png",
 };
 
 setInterval(() => {

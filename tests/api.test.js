@@ -16,7 +16,7 @@ async function waitForHealth(baseUrl) {
   throw new Error("Test server did not start.");
 }
 
-test("API rejects malformed JSON, unknown routes, privileged signup, and wrong roles", async () => {
+test("API guards routes and serves event images", async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "g77-api-"));
   const dbPath = path.join(tempDir, "test.db");
   const port = 31000 + Math.floor(Math.random() * 1000);
@@ -29,6 +29,21 @@ test("API rejects malformed JSON, unknown routes, privileged signup, and wrong r
 
   try {
     await waitForHealth(baseUrl);
+
+    for (const imagePath of [
+      "/images/aso-oke-fest.png",
+      "/images/water-stage-play.png",
+      "/images/magic-of-christmas.png",
+      "/images/music-rave-dele-omo-woli.png",
+    ]) {
+      const image = await fetch(`${baseUrl}${imagePath}`);
+      assert.equal(image.status, 200);
+      assert.equal(image.headers.get("content-type"), "image/png");
+      assert.deepEqual(
+        Buffer.from(await image.arrayBuffer()).subarray(0, 8),
+        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      );
+    }
 
     const malformed = await fetch(`${baseUrl}/api/auth/login`, {
       method: "POST",
