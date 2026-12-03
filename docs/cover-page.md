@@ -2,13 +2,13 @@
 
 **Programme:** Software Development - Frontend and Backend, Cohort 1
 
-**Project:** Capstone Project
+**Project:** Group 77 - Capstone Project
 
 **Submission deadline:** 7 December 2026, 11:59 PM
 
 | Name | Active role | GitHub |
 |---|---|---|
-| Ademola Kehinde | Group Leader; coordination, documentation, backend | fingertouchmutiverse |
+| Ademola Kehinde | Group Leader; coordination, documentation, backend | fingertouchmultiverse |
 | Spectre | Frontend and backend collaboration | spectredev25-star |
 
 **Contact:** princeademoladebayo@gmail.com

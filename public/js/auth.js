@@ -17,7 +17,6 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
     name: document.getElementById("signupName").value.trim(),
     email: document.getElementById("signupEmail").value.trim(),
     password: document.getElementById("signupPassword").value,
-    role: document.getElementById("signupRole").value,
   };
   const response = await fetch(`${window.G77_API_BASE}/api/auth/signup`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   const data = await response.json();

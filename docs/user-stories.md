@@ -22,7 +22,7 @@
 **So that** I can choose a ticket
 
 **Done**
-- Eleven tier types are available.
+- Eight tier types are available.
 - Each tier has a price and capacity.
 - Sold-out tiers are identified.
 

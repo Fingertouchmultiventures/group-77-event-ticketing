@@ -13,7 +13,7 @@ export const config = {
   cities: ["Lagos", "Abuja", "Ibadan", "Port Harcourt"],
   roles: ["attendee", "organizer", "staff"],
   team: [
-    { name: "Ademola Kehinde", github: "fingertouchmutiverse", email: "princeademoladebayo@gmail.com", role: "Group Leader / Coordination + Docs + Backend" },
+    { name: "Ademola Kehinde", github: "fingertouchmultiverse", email: "princeademoladebayo@gmail.com", role: "Group Leader / Coordination + Docs + Backend" },
     { name: "Spectre", github: "spectredev25-star", role: "Collaborator / Frontend + Backend" },
   ],
   payments: { mode: "mock", realMoney: false, note: "No real money moves" },

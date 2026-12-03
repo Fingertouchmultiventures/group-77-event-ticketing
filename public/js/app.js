@@ -20,11 +20,11 @@ function render(events) {
     card.innerHTML = `
       <img src="${event.image}" alt="${event.title}">
       <div class="card-body">
-        <span class="tag">${event.category || "Event"}</span>
+        <span class="tag">${event.category || event.description || "Event"}</span>
         <h3>${event.title}</h3>
         <p class="muted">${event.venue} • ${event.city}</p>
         <div class="card-foot"><span>${formatPrice(event.from_price)}</span><span>${event.seats_left} left</span></div>
-        <a class="btn btn-gold" href="/pages/event.html" style="margin-top:10px">Choose tickets</a>
+        <a class="btn btn-gold" href="/pages/event.html?id=${encodeURIComponent(event.id)}" style="margin-top:10px">Choose tickets</a>
       </div>`;
     grid.appendChild(card);
   }

@@ -16,4 +16,6 @@ export const Errors = {
   alreadyInWaitlist: () => new DomainError("ALREADY_IN_WAITLIST", "You are already on this waitlist."),
   paymentFailed: () => new DomainError("PAYMENT_FAILED", "Mock payment failed. Please try again."),
   badSignature: () => new DomainError("BAD_SIGNATURE", "This QR code is not valid."),
+  notSoldOut: () => new DomainError("NOT_SOLD_OUT", "This ticket tier still has seats available."),
+  offerExpired: () => new DomainError("OFFER_EXPIRED", "This waitlist offer has expired."),
 };

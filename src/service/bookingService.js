@@ -3,6 +3,7 @@ import { newId, newBookingRef, newMockPaymentRef } from "../domain/ids.js";
 import { refundFor } from "../domain/inventory.js";
 import { db } from "../lib/db.js";
 import * as bookingsRepo from "../repository/bookingsRepo.js";
+import { offerNext } from "./waitlistService.js";
 
 export function createBooking(userId, tierId, qty) {
   const tier = bookingsRepo.getTierById(tierId);
@@ -48,6 +49,7 @@ export function cancelBooking(bookingId, userId, daysToEvent) {
   const refundKobo = refundFor(booking.total_kobo, daysToEvent);
   bookingsRepo.updateBookingStatus(bookingId, "cancelled");
   bookingsRepo.releaseTier(booking.tier_id, booking.qty);
+  offerNext(booking.tier_id);
   return {
     bookingId,
     refundKobo,

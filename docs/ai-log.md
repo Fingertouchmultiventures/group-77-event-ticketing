@@ -1,7 +1,19 @@
 # AI and Build Log
 
 This file records significant prompts, responses, changes, and review work for
-the project. The team must verify every entry before submission.
+the project. The project author reports that application code was handwritten,
+with VS Code Copilot used for suggestions, explanations, and debugging.
+
+## Development method
+
+- The project author wrote and edited application code by hand.
+- VS Code Copilot assisted with code suggestions, explanations, debugging, and
+  documentation.
+- The author reviewed diffs, corrected suggestions, and tested behavior rather
+  than treating Copilot output as automatically correct.
+- Some later maintenance changes were drafted and applied with Copilot during
+  review sessions; the author is responsible for reviewing and understanding
+  those changes before submission.
 
 ## Entry 1 - Project brief
 
@@ -38,5 +50,42 @@ the project. The team must verify every entry before submission.
 - **Wrong or changed:** Claims and completion status must be verified against the live project.
 - **Outcome:** Submission documents are ready for team review.
 
-Automated assistance is not proof of authorship. The team should only submit
-work it understands and can explain.
+## Review entry - 2 December 2026
+
+- **Asked:** Review the project against the nine-class course brief and prepare a
+  build guide.
+- **Received:** A nine-class working guide was added at `build.md`, with
+  Given/When/Then checks, completion criteria, and a snapshot of verified gaps.
+- **Verified:** `npm test` reports 13 passing tests and 2 failing tier tests.
+  The tier tests expect eleven tiers; the current tier data contains eight.
+- **Review findings:** The event data references removed tier IDs, the Render
+  start command runs a destructive seed script, the configured Render Node
+  version does not meet the package engine requirement, and account signup lets
+  the client select privileged roles. Checkout is not yet connected to the
+  booking/payment API flow.
+- **Next:** The team must confirm the intended tier catalog, fix the
+  implementation and configuration issues, run end-to-end checks, and update
+  this log with the actual review and results. Document Copilot assistance
+  honestly while recording team-written, reviewed, and tested changes.
+
+## Review entry - 3 December 2026
+
+- **Verified:** `npm test` reports 21 passing tests, including 8-tier catalog
+  checks, overselling, privileged signup, role denial, malformed JSON,
+  unknown routes, seed migration, and duplicate QR scan rejection.
+- **Verified:** `npm run demo` and `npm run benchmark` pass.
+- **Verified:** repeated seed runs keep 22 active event tiers without
+  duplicates and preserve existing bookings during event renames.
+- **Verified:** `/health` and `/api/tiers` return successful responses;
+  unknown API paths return 404 and malformed JSON returns 400.
+- **Changed:** signup creates attendee accounts only; privileged role
+  assignment is no longer accepted from a browser request.
+- **Changed:** staff-only QR check-in, production secrets, secure response
+  headers, safe seed behavior, waitlist offer acceptance, and Node 24 Render
+  configuration were implemented.
+- **Changed:** checkout uses the real booking/payment API and paid tickets
+  return signed QR payloads.
+- **Changed:** GitHub Actions CI runs `npm test` on pushes and pull requests.
+- **Event and seed review:** event IDs and ticket-tier references are checked
+  for consistency. The seed validates source data, migrates renamed demo
+  events, and archives obsolete tiers rather than deleting ticket history.

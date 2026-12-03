@@ -1,7 +1,10 @@
 import { scryptSync, randomBytes, timingSafeEqual, createHmac } from "node:crypto";
 
-const secret = process.env.TOKEN_SECRET || "group77-dev-secret-change-me";
-const pepper = process.env.PASSWORD_PEPPER || "group77-pepper";
+const secret = process.env.TOKEN_SECRET || (process.env.NODE_ENV === "production" ? "" : "group77-dev-secret-change-me");
+const pepper = process.env.PASSWORD_PEPPER || (process.env.NODE_ENV === "production" ? "" : "group77-pepper");
+if (process.env.NODE_ENV === "production" && (!secret || !pepper)) {
+  throw new Error("TOKEN_SECRET and PASSWORD_PEPPER are required in production.");
+}
 
 export function hashPassword(password) {
   const salt = randomBytes(16).toString("hex");

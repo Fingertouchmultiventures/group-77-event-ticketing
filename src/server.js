@@ -6,7 +6,7 @@ import { handleEvents } from "./routes/eventsRoutes.js";
 import { handleAuth } from "./routes/authRoutes.js";
 import { handleBookings } from "./routes/bookingsRoutes.js";
 import { handleMisc } from "./routes/miscRoutes.js";
-import { expireOffers } from "./service/waitlistService.js";
+import { expireOffers, offerNext } from "./service/waitlistService.js";
 import { ticketTiers } from "../data/ticketTiers.js";
 import { eventsData } from "../data/events.js";
 import { config } from "../data/config.js";
@@ -26,6 +26,7 @@ setInterval(() => {
   for (const booking of expired) {
     db.prepare(`UPDATE bookings SET status='expired' WHERE id=?`).run(booking.id);
     db.prepare(`UPDATE ticket_tiers SET sold = sold - ? WHERE id=?`).run(booking.qty, booking.tier_id);
+    offerNext(booking.tier_id);
   }
   expireOffers();
 }, 60000);
@@ -34,6 +35,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'");
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
@@ -42,6 +45,7 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
   let body = {};
+  let invalidJson = false;
   if (["POST", "PATCH"].includes(req.method)) {
     const raw = await new Promise((resolve) => {
       let data = "";
@@ -51,8 +55,13 @@ const server = http.createServer(async (req, res) => {
     try {
       body = raw ? JSON.parse(raw) : {};
     } catch {
+      invalidJson = Boolean(raw);
       body = {};
     }
+  }
+  if (invalidJson) {
+    res.writeHead(400, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ error: "INVALID_JSON", message: "Request body contains invalid JSON." }));
   }
   if (url.pathname === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -70,10 +79,15 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify(eventsData));
   }
-  if (url.pathname === "/api/events" && req.method === "GET") return handleEvents(req, res, url);
+  if ((url.pathname === "/api/events" || url.pathname.startsWith("/api/events/")) && req.method === "GET") return handleEvents(req, res, url);
   if (url.pathname.startsWith("/api/auth")) return handleAuth(req, res, url, body);
   if (url.pathname.startsWith("/api/bookings") || url.pathname === "/api/my/tickets") return handleBookings(req, res, url, body);
   if (url.pathname.startsWith("/api/waitlist") || url.pathname.startsWith("/api/checkin") || url.pathname.startsWith("/api/organizer")) return handleMisc(req, res, url, body);
+
+  if (url.pathname.startsWith("/api/")) {
+    res.writeHead(404, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ error: "NOT_FOUND", message: "API route not found." }));
+  }
 
   let filePath = path.join(publicDir, url.pathname === "/" ? "index.html" : url.pathname);
   if (!filePath.startsWith(publicDir)) {

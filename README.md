@@ -5,19 +5,18 @@ project for Nigerian events. It uses mock payments and does not move real money.
 
 ## Project Integrity
 
-- The team is responsible for reviewing, understanding, and completing every part
-  of this submission.
-- Work submitted under the team account must reflect the team's own code,
-  research, testing, and contribution.
+- Team members are responsible for reviewing, understanding, and completing
+  every part of this submission.
+- The project author handwrote the application code and used VS Code Copilot
+  as an assistant. Changes were reviewed and tested before inclusion.
 - No third-party text or code should be copied without its required licence or
   attribution.
-- AI-detection results should not be presented as proof of authorship. Automated
-  detectors are not reliable. The safer basis for a good submission is honest team
-  work, source control history, and understandable, tested implementation.
+- VS Code Copilot assistance is documented in [docs/ai-log.md](docs/ai-log.md).
+  The team must understand and be able to explain the submitted implementation.
 
 ## Team
 
-- Ademola Kehinde - Group Leader, coordination, documentation, and backend
+- Ademola Kehinde - Group Leader, coordination, documentation, and backend (fingertouchmultiverse)
 - Spectre - frontend and backend
 
 ## User Stories
@@ -226,11 +225,14 @@ As an organizer, I want to view bookings for my events so that I can monitor sal
 - [x] Event, booking, waitlist, and check-in routes are implemented.
 - [x] Static event discovery and role pages are implemented.
 - [x] Focused domain and utility tests are implemented.
-- [ ] End-to-end browser testing remains to be run by the team.
-- [ ] Live Render and Vercel URLs remain to be deployed and recorded.
+- [x] Overselling, authentication, role, API, and duplicate QR tests are implemented.
+- [x] GitHub Actions CI runs `npm test`.
+- [ ] Final browser end-to-end testing and screenshots remain to be recorded by the team.
+- [ ] Live Render and Vercel URLs remain to be verified and recorded.
 
 ## Capstone Documentation
 
+- [Nine-class build guide](build.md)
 - [Nine build milestones](docs/milestones.md)
 - [User stories and acceptance criteria](docs/user-stories.md)
 - [AI and build log](docs/ai-log.md)
