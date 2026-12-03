@@ -21,7 +21,6 @@ const renamedEventIds = new Map([
   ["evt-abuja-tech", "evt-dsa-tech-masterclass"],
   ["evt-ibadan-book-art", "evt-ibadan-book-discovery"],
   ["evt-lagos-comedy", "evt-broda-shaggi-comedy"],
-  ["O2 Solution Hub Launching", "evt-o2-solution-hub"],
 ]);
 
 const demoUsers = [
@@ -42,6 +41,17 @@ try {
       db.prepare(`UPDATE ticket_tiers SET is_active=0 WHERE event_id=?`).run(oldId);
     }
   }
+
+  const currentEventIds = eventsData.map((event) => event.id);
+  const currentEventPlaceholders = currentEventIds.map(() => "?").join(",");
+  db.prepare(`UPDATE events SET status='archived'
+    WHERE organizer_id='organizer-77' AND id LIKE 'evt-%'
+      AND id NOT IN (${currentEventPlaceholders})`).run(...currentEventIds);
+  db.prepare(`UPDATE ticket_tiers SET is_active=0
+    WHERE event_id IN (
+      SELECT id FROM events
+      WHERE organizer_id='organizer-77' AND status='archived' AND id LIKE 'evt-%'
+    )`).run();
 
   for (const event of eventsData) {
     db.prepare(`INSERT INTO events (id, organizer_id, title, description, venue, city, starts_at, status, image)
