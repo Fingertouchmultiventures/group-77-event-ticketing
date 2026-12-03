@@ -5,7 +5,7 @@
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Server health |
-| GET | `/api/tiers` | List eleven ticket tiers |
+| GET | `/api/tiers` | List eight ticket tiers |
 | GET | `/api/config` | Application configuration |
 | GET | `/api/events-data` | Seed event data |
 | GET | `/api/events` | Search published events |

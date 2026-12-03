@@ -1,7 +1,7 @@
 import { db } from "../lib/db.js";
 
 export function tryReserveTier(tierId, qty) {
-  return db.prepare(`UPDATE ticket_tiers SET sold = sold + ? WHERE id = ? AND (capacity - sold) >= ?`)
+  return db.prepare(`UPDATE ticket_tiers SET sold = sold + ? WHERE id = ? AND is_active = 1 AND (capacity - sold) >= ?`)
     .run(qty, tierId, qty).changes === 1;
 }
 
@@ -27,7 +27,8 @@ export function updateBookingStatus(id, status) {
 }
 
 export function getTierById(id) {
-  return db.prepare(`SELECT * FROM ticket_tiers WHERE id = ?`).get(id) || null;
+  return db.prepare(`SELECT t.* FROM ticket_tiers t JOIN events e ON e.id=t.event_id
+    WHERE t.id = ? AND t.is_active = 1 AND e.status = 'published'`).get(id) || null;
 }
 
 export function getMyBookings(userId) {

@@ -1,5 +1,5 @@
 import { getAuthUser } from "../lib/auth.js";
-import { joinWaitlist, expireOffers } from "../service/waitlistService.js";
+import { joinWaitlist, expireOffers, acceptOffer } from "../service/waitlistService.js";
 import { scanQr } from "../service/checkinService.js";
 import { db } from "../lib/db.js";
 
@@ -15,8 +15,12 @@ export function handleMisc(req, res, url, body) {
     if (req.method === "POST" && url.pathname === "/api/waitlist") {
       return send(res, 201, joinWaitlist(user.userId, body.tierId));
     }
+    if (req.method === "POST" && /^\/api\/waitlist\/[^/]+\/accept$/.test(url.pathname)) {
+      const entryId = url.pathname.split("/")[3];
+      return send(res, 200, acceptOffer(user.userId, entryId));
+    }
     if (req.method === "POST" && url.pathname === "/api/checkin/scan") {
-      if (!["staff", "organizer"].includes(user.role)) {
+      if (user.role !== "staff") {
         return send(res, 403, { error: "FORBIDDEN", message: "Staff only." });
       }
       return send(res, 200, scanQr(body.qr, user.userId));
@@ -36,6 +40,7 @@ export function handleMisc(req, res, url, body) {
     const status = {
       SOLD_OUT: 409, NOT_FOUND: 404, FORBIDDEN: 403, VALIDATION_ERROR: 400,
       ALREADY_CHECKED_IN: 409, ALREADY_IN_WAITLIST: 409, BAD_SIGNATURE: 400,
+      NOT_SOLD_OUT: 409, OFFER_EXPIRED: 410, EXPIRED: 410,
     }[error.code] || 500;
     return send(res, status, { error: error.code || "SERVER_ERROR", message: error.message });
   }

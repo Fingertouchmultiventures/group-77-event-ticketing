@@ -4,7 +4,7 @@
   "description": "Group 77 Capstone - Event Ticketing and Booking. Mock payments only.",
   "type": "module",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "npm run seed && node src/server.js",
     "demo": "node scripts/demo.js",
     "seed": "node scripts/seed.js",
     "benchmark": "node scripts/benchmark-lookup.js",

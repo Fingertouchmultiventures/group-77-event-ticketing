@@ -9,7 +9,7 @@ document.getElementById("logoutBtn").addEventListener("click", () => {
 });
 let bookings = [];
 document.getElementById("loadBtn").addEventListener("click", async () => {
-  const response = await fetch("/api/organizer/bookings", { headers: { Authorization: `Bearer ${token}` } });
+  const response = await fetch(`${window.G77_API_BASE}/api/organizer/bookings`, { headers: { Authorization: `Bearer ${token}` } });
   bookings = response.ok ? await response.json() : [];
   const box = document.getElementById("bookingsList");
   box.innerHTML = bookings.length

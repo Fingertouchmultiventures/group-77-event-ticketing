@@ -6,7 +6,7 @@ document.getElementById("scanBtn").addEventListener("click", async () => {
     box.textContent = "Please enter a QR payload.";
     return;
   }
-  const response = await fetch("/api/checkin/scan", {
+  const response = await fetch(`${window.G77_API_BASE}/api/checkin/scan`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("g77_token")}` },
     body: JSON.stringify({ qr }),

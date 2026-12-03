@@ -2,6 +2,7 @@ import { getAuthUser } from "../lib/auth.js";
 import * as bookingService from "../service/bookingService.js";
 import { db } from "../lib/db.js";
 import { getMyBookings } from "../repository/bookingsRepo.js";
+import { qrForBooking } from "../service/checkinService.js";
 
 function send(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json" });
@@ -34,7 +35,11 @@ export function handleBookings(req, res, url, body) {
       return send(res, 200, bookingService.cancelBooking(id, user.userId, days));
     }
     if (req.method === "GET" && url.pathname === "/api/my/tickets") {
-      return send(res, 200, getMyBookings(user.userId));
+      const tickets = getMyBookings(user.userId).map((ticket) => ({
+        ...ticket,
+        qr: ticket.status === "paid" ? qrForBooking(ticket) : null,
+      }));
+      return send(res, 200, tickets);
     }
   } catch (error) {
     return mapError(res, error);

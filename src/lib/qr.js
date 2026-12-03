@@ -1,6 +1,9 @@
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
-const secret = process.env.QR_SECRET || "group77-qr-secret-change-me";
+const secret = process.env.QR_SECRET || (process.env.NODE_ENV === "production" ? "" : "group77-qr-secret-change-me");
+if (process.env.NODE_ENV === "production" && !secret) {
+  throw new Error("QR_SECRET is required in production.");
+}
 
 export function makeQrPayload(bookingRef, eventId) {
   const data = `${bookingRef}.${eventId}`;
@@ -14,6 +17,8 @@ export function checkQrPayload(qr) {
   if (parts.length !== 3) return null;
   const [bookingRef, eventId, signature] = parts;
   const expected = createHmac("sha256", secret).update(`${bookingRef}.${eventId}`).digest("hex").slice(0, 24);
-  if (signature !== expected) return null;
+  const supplied = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  if (supplied.length !== expectedBuffer.length || !timingSafeEqual(supplied, expectedBuffer)) return null;
   return { bookingRef, eventId };
 }

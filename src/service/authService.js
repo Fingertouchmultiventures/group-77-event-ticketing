@@ -3,18 +3,17 @@ import { newId } from "../domain/ids.js";
 import { hashPassword, checkPassword, makeToken } from "../lib/auth.js";
 import { db } from "../lib/db.js";
 
-const roles = ["attendee", "organizer", "staff"];
 
-export function signup({ name, email, password, role }) {
+export function signup({ name, email, password }) {
   if (!name || !email || !password) throw Errors.validation("Name, email and password are required.");
   if (password.length < 8) throw Errors.validation("Password must be at least 8 characters.");
-  if (!roles.includes(role)) throw Errors.validation("Role must be attendee, organizer or staff.");
   const cleanEmail = email.trim().toLowerCase();
   if (!cleanEmail.includes("@")) throw Errors.validation("Email is not valid.");
   if (db.prepare(`SELECT id FROM users WHERE email = ?`).get(cleanEmail)) {
     throw Errors.validation("This email is already in use.");
   }
   const id = newId();
+  const role = "attendee";
   db.prepare(`INSERT INTO users (id, name, email, password_hash, role) VALUES (?,?,?,?,?)`)
     .run(id, name.trim(), cleanEmail, hashPassword(password), role);
   const user = { id, name: name.trim(), email: cleanEmail, role };
