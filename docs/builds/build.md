@@ -326,6 +326,22 @@ Remaining submission evidence:
 - Verify the live Render and Vercel deployment URLs.
 - Record the final accessible Google Drive submission link.
 
+## Review update - 4 December 2026
+
+- `npm test`: **24 passed, 0 failed**.
+- `npm run demo` and `npm run benchmark` pass.
+- Corrected the VIP package seat-count expectation, the demo waitlist member,
+  and the seed test to reflect six published events.
+- `npm start` now starts only the server. Render seeds catalog data during
+  build; production seeding does not create development organizer or staff
+  accounts.
+- Added the project overview at `docs/project-documentation.md` and documented
+  waitlist-offer acceptance in the API summary.
+- Browser flow evidence, the pending-booking-expiry integration test, and live
+  deployment verification remain outstanding.
+- The requested commit prefix `c42eef5` was not found in local history or on
+  GitHub; this update reviews the current checkout instead.
+
 ## Evidence to record for each class
 
 For each `build-N`, keep the prompt, pull request, test command and result, demo

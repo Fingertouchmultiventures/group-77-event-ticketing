@@ -13,7 +13,7 @@ const queue = createQueue();
 joinQueue(queue, "ada");
 joinQueue(queue, "bayo");
 console.log("Next to offer:", nextToOffer(queue).userId);
-console.log("Offer to Ada:", offerTo(queue, "ada").status);
+console.log("Offer to ada:", offerTo(queue, "ada").status);
 console.log("Refund if 10 days away:", refundFor(500000, 10));
 console.log("Refund if 2 days away:", refundFor(500000, 2));
 console.log("Tiers loaded:", ticketTiers.length);

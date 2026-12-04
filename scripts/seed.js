@@ -17,7 +17,7 @@ for (const event of eventsData) {
   }
 }
 
-const demoUsers = [
+const demoUsers = process.env.NODE_ENV === "production" ? [] : [
   { id: "organizer-77", name: "Ademola Kehinde", email: "organizer@g77.local", role: "organizer" },
   { id: "staff-77", name: "Demo Staff", email: "staff@g77.local", role: "staff" },
 ];

@@ -46,26 +46,22 @@ that two simultaneous requests cannot reserve the final seat.
 ## Review notes and changes
 - The final-seat check is represented by `UPDATE ... WHERE
   (capacity - sold) >= ?`; it is a server-side atomic SQLite update.
-- The seed script currently deletes existing bookings, payments, check-ins,
-  waitlists, tiers, and events before recreating demo data. It is destructive
-  and must not be run automatically against real or persistent user data.
-- The repository currently contains eight implemented tier objects, while
-  `tests/tiers.test.js` expects eleven. The tier catalog, data, tests, and
-  documentation must be agreed and updated together.
-- `package.json` requires Node 24.21.0 or newer and `render.yaml` uses
-  `NODE_VERSION=24.21.0`, so local and deployed runtimes are aligned.
-- Development authentication and QR secrets use source-code fallbacks. Real
-  deployments provide `TOKEN_SECRET`, `PASSWORD_PEPPER`, and `QR_SECRET`
-  outside source control.
+- The seed script upserts the seven source events, keeps booking history,
+  archives obsolete events and tiers, and is run during the Render build,
+  rather than on every application start.
+- There are eight ticket types. Six of the seven event records are published;
+  the remaining event is intentionally unpublished.
+- `package.json`, CI, and `render.yaml` target Node 24.21.0.
+- Production authentication and QR signing require `TOKEN_SECRET`,
+  `PASSWORD_PEPPER`, and `QR_SECRET` from the deployment environment.
+- Demo organizer and staff accounts are seeded only outside production.
 
 ## Tests or demonstration evidence
-- `npm test` was run on 3 December 2026: 19 tests passed.
-- The tier catalog contains 8 tier types and 22 seeded event-tier records.
-- The tier test suite uses kobo values correctly.
-- Password, token, QR, inventory, booking-state, refund, sorting, and waitlist
-  tests passed.
-- Seed behavior has not yet been made safe for production: the implementation
-  resets its demo tables on every run.
+- Tests on 3 December 2026 covered tier pricing, auth, QR, inventory,
+  booking-state, refunds, sorting, waitlists, and seed synchronization.
+- The current seed suite verifies that obsolete listings are archived and
+  booking history is preserved.
+- An automated integration test for pending-booking expiry is still outstanding.
 
 ## AI prompt
 

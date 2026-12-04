@@ -2,7 +2,7 @@
 
 This file records significant prompts, responses, changes, and review work for
 the project. The project author reports that application code was handwritten,
-with VS Code Copilot used for suggestions, explanations, and debugging.
+with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
 
 ## Development method
 
@@ -54,7 +54,7 @@ with VS Code Copilot used for suggestions, explanations, and debugging.
 
 - **Asked:** Review the project against the nine-class course brief and prepare a
   build guide.
-- **Received:** A nine-class working guide was added at `build.md`, with
+- **Received:** A nine-class working guide was added at `docs/builds/build.md`, with
   Given/When/Then checks, completion criteria, and a snapshot of verified gaps.
 - **Verified:** `npm test` reports 13 passing tests and 2 failing tier tests.
   The tier tests expect eleven tiers; the current tier data contains eight.
@@ -89,3 +89,19 @@ with VS Code Copilot used for suggestions, explanations, and debugging.
 - **Event and seed review:** event IDs and ticket-tier references are checked
   for consistency. The seed validates source data, migrates renamed demo
   events, and archives obsolete tiers rather than deleting ticket history.
+
+## Review entry - 4 December 2026
+
+- **Requested:** Check the edited project against the complete capstone, correct
+  inconsistencies, and prepare concise project documentation.
+- **Changed:** `npm start` starts the server without rerunning the seed.
+  Render's build command seeds the catalog, and production seeding excludes
+  development organizer and staff accounts. Local `start` and `seed` scripts
+  load `.env`; `.gitignore` keeps local environment files out of version
+  control while retaining `.env.example`.
+- **Verified:** `npm test` reports 24 passing tests; `npm run demo`,
+  `npm run benchmark`, and `git diff --check` pass.
+- **Documentation:** Added `docs/project-documentation.md`, corrected the
+  ticket count and guide link, and documented waitlist-offer acceptance.
+- **Still outstanding:** Browser end-to-end evidence, pending-booking-expiry
+  integration coverage, and live deployment verification.

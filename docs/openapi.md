@@ -22,6 +22,7 @@
 | POST | `/api/bookings/:id/cancel` | Cancel paid booking |
 | GET | `/api/my/tickets` | List attendee bookings |
 | POST | `/api/waitlist` | Join a tier waitlist |
+| POST | `/api/waitlist/:entryId/accept` | Accept an active waitlist offer |
 
 ## Staff and organizer endpoints
 

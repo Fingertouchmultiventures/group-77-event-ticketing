@@ -61,7 +61,7 @@ test("seed syncs the event and tier catalog and preserves booking history", asyn
       const tier = ticketTiers.find((candidate) => candidate.id === tierId);
       return `${event.id}:${tier.name}`;
     })).sort();
-    assert.equal(publishedEvents, 7);
+    assert.equal(publishedEvents, 6);
     assert.equal(activeTiers, 49);
     assert.deepEqual(activeTierNames, expectedTierNames);
     assert.equal(oldEventStatus, "archived");
@@ -75,6 +75,34 @@ test("seed syncs the event and tier catalog and preserves booking history", asyn
     assert.equal(eventBookingTier, "legacy-table-10");
     assert.equal(obsoleteEventStatus, "archived");
     assert.equal(obsoleteTierActive, 0);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  }
+});
+
+test("production seed does not create development organizer or staff accounts", () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "g77-production-seed-"));
+  const dbPath = path.join(tempDir, "production.db");
+  try {
+    const result = spawnSync(process.execPath, ["scripts/seed.js"], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        DB_PATH: dbPath,
+        NODE_ENV: "production",
+        TOKEN_SECRET: "production-test-token-secret",
+        PASSWORD_PEPPER: "production-test-password-pepper",
+      },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+
+    const seededDb = new DatabaseSync(dbPath);
+    const demoUsers = seededDb.prepare(
+      `SELECT COUNT(*) AS count FROM users WHERE email IN ('organizer@g77.local','staff@g77.local')`,
+    ).get().count;
+    seededDb.close();
+    assert.equal(demoUsers, 0);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }

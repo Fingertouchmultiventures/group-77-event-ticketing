@@ -235,7 +235,9 @@ As an organizer, I want to view bookings for my events so that I can monitor sal
 
 ## Capstone Documentation
 
-- [Nine-class build guide](build.md)
+- [Complete project documentation (Microsoft Word)](docs/Group-77-Event-Ticketing-Project-Documentation.docx)
+- [Complete project documentation](docs/project-documentation.md)
+- [Nine-class build guide](docs/builds/build.md)
 - [Nine build milestones](docs/milestones.md)
 - [User stories and acceptance criteria](docs/user-stories.md)
 - [AI and build log](docs/ai-log.md)

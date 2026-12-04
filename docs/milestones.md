@@ -65,7 +65,7 @@
 
 **Acceptance**
 - `/health` returns a successful response.
-- `/api/tiers` returns all eleven tiers.
+- `/api/tiers` returns all eight ticket types.
 - Protected routes reject unauthenticated users.
 
 **Done**
