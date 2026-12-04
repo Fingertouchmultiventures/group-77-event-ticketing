@@ -322,10 +322,11 @@ test suite on pushes and pull requests.
 
 ### Render API
 
-`render.yaml` configures a Node web service, installs dependencies, seeds the
-catalog during the build, and starts the server with `npm start`. It sets
-`NODE_ENV=production` and generates required secrets. Production seeding does
-not create the local demo role accounts.
+`render.yaml` configures a Node web service, installs dependencies, and runs
+the idempotent catalog seed before starting the server. Seeding at runtime
+ensures the SQLite catalog is present in the running instance; production
+seeding does not create local demo role accounts. Render sets
+`NODE_ENV=production` and generates required secrets.
 
 ### Vercel frontend
 

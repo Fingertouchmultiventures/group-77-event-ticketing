@@ -274,5 +274,7 @@ ephemeral and for demonstration only.
 - Vercel frontend: https://public-psi-flame-95.vercel.app
 - Render backend: https://group-77-event-ticketing.onrender.com
 
+The Render service seeds the event catalog on startup before serving requests.
+
 The application uses mock payments and ephemeral SQLite on the free Render
 service. Do not use it to process real payments or store real booking data.

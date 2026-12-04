@@ -121,3 +121,9 @@ with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
   refreshed Microsoft Word document from it. The team supplied the course
   submission folder link privately; it is intentionally omitted from public
   repository documentation.
+- **Deployment follow-up:** The live Render health route returned HTTP 200,
+  but `/api/events` returned an empty list while `/api/events-data` contained
+  the catalog. Updated Render to run the idempotent production seed at service
+  startup, then verified locally in production mode that the API returns six
+  published events and creates no demo accounts. The hosted result will be
+  rechecked after Render redeploys.
