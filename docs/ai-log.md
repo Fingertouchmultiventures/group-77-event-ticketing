@@ -118,5 +118,6 @@ with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
   event discovery, mock checkout, organizer bookings, and staff QR check-in.
   The WebM and its Playwright script are delivered separately for submission.
 - **Documentation:** Updated the complete project guide and generated a
-  refreshed Microsoft Word document from it. The course submission URL remains
-  to be supplied by the team.
+  refreshed Microsoft Word document from it. The team supplied the course
+  submission folder link privately; it is intentionally omitted from public
+  repository documentation.

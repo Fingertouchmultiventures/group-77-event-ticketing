@@ -235,7 +235,8 @@ As an organizer, I want to view bookings for my events so that I can monitor sal
 - [x] GitHub Actions CI runs `npm test`.
 - [x] Browser walkthrough recorded for attendee checkout, organizer bookings,
   and staff check-in; include the separately delivered WebM in the submission.
-- [ ] Final course submission link remains to be provided.
+- [x] Course submission folder link was provided privately to the project
+  owner; it is intentionally omitted from this public repository.
 - [ ] Durable production storage is required before real booking data is used.
 
 ## Capstone Documentation

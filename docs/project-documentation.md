@@ -353,7 +353,8 @@ while deployed use points to the Render API.
   final browser demonstration is tracked separately).
 - [ ] Replace free Render/SQLite demo persistence before storing real booking
   data.
-- [ ] Record the final submission link and required course evidence.
+- [x] Course submission folder link provided to the project owner; the URL is
+  intentionally withheld from this public repository.
 
 ## Appendix A. Supporting documentation
 
