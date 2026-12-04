@@ -30,6 +30,11 @@ test("API guards routes and serves event images", async () => {
   try {
     await waitForHealth(baseUrl);
 
+    const eventsResponse = await fetch(`${baseUrl}/api/events`);
+    const events = await eventsResponse.json();
+    assert.equal(eventsResponse.status, 200);
+    assert.equal(events.length, 6);
+
     for (const imagePath of [
       "/images/aso-oke-fest.png",
       "/images/water-stage-play.png",

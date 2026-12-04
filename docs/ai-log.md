@@ -127,3 +127,6 @@ with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
   startup, then verified locally in production mode that the API returns six
   published events and creates no demo accounts. The hosted result will be
   rechecked after Render redeploys.
+- **Startup safeguard:** The server now seeds its catalog if the database has
+  no published events, even when Render's dashboard overrides `render.yaml`.
+  The API test confirms a fresh server returns six published events.

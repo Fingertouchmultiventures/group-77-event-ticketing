@@ -279,8 +279,9 @@ npm start
 ```
 
 By default, the server listens at `http://localhost:3000`. Open the root page
-for the UI and `/health` to check the health response. `npm start` starts the
-server only; seeding is an explicit step.
+for the UI and `/health` to check the health response. On startup, the server
+seeds the catalog if the database has no published events. Run `npm run seed`
+to explicitly synchronize the catalog in an existing database.
 
 ### Project commands
 
@@ -291,7 +292,7 @@ server only; seeding is an explicit step.
 | `npm run demo` | Demonstrates inventory, waitlist, refund, and tier helpers. |
 | `npm run benchmark` | Compares array lookup and map lookup. |
 | `npm run provision-role -- <email> <role>` | Changes the role of an existing account; valid roles are `attendee`, `organizer`, or `staff`. |
-| `npm start` | Starts the HTTP server without running the seed. |
+| `npm start` | Starts the HTTP server and seeds an empty catalog if needed. |
 
 ## 10. Tests and verification
 
@@ -323,10 +324,11 @@ test suite on pushes and pull requests.
 ### Render API
 
 `render.yaml` configures a Node web service, installs dependencies, and runs
-the idempotent catalog seed before starting the server. Seeding at runtime
-ensures the SQLite catalog is present in the running instance; production
-seeding does not create local demo role accounts. Render sets
-`NODE_ENV=production` and generates required secrets.
+the idempotent catalog seed before starting the server. The server also seeds
+an empty catalog at startup, so a fresh or reset SQLite database is populated
+even if the dashboard overrides the start command. Production seeding does
+not create local demo role accounts. Render sets `NODE_ENV=production` and
+generates required secrets.
 
 ### Vercel frontend
 

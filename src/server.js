@@ -1,18 +1,21 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { initDb } from "./lib/db.js";
+import { initDb, db } from "./lib/db.js";
 import { handleEvents } from "./routes/eventsRoutes.js";
 import { handleAuth } from "./routes/authRoutes.js";
 import { handleBookings } from "./routes/bookingsRoutes.js";
 import { handleMisc } from "./routes/miscRoutes.js";
 import { expireOffers } from "./service/waitlistService.js";
 import { expirePendingBookings } from "./service/bookingExpiryService.js";
+import { seedCatalog } from "./service/catalogSeedService.js";
 import { ticketTiers } from "../data/ticketTiers.js";
 import { eventsData } from "../data/events.js";
 import { config } from "../data/config.js";
 
 initDb();
+const hasPublishedEvents = db.prepare(`SELECT 1 FROM events WHERE status='published' LIMIT 1`).get();
+if (!hasPublishedEvents) seedCatalog();
 const PORT = process.env.PORT || 3000;
 const publicDir = path.join(process.cwd(), "public");
 const mime = {
