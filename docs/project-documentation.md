@@ -2,10 +2,10 @@
 ## Complete Project Documentation
 
 **Project:** Group 77 Capstone — Event Ticketing and Booking  
-**Prepared:** 4 December 2026  
-
+**Prepared by:** Ademola Kehinde
+**Date:** 4 December 2026
 **Implementation:** Node.js 24.21.0+, JavaScript ES modules, SQLite, static HTML/CSS/JavaScript  
-**Payment mode:** Simulation only; no real money is charged.
+**Payment mode:** Simulation only; no real money is charged (Mock payment).
 
 ## 1. Executive summary
 
@@ -39,8 +39,9 @@ types.
   as integer kobo to avoid floating-point currency calculations.
 - Reserves inventory atomically so concurrent requests cannot oversell the
   last available unit.
-- Creates pending reservations with a ten-minute hold. Expired and cancelled
-  reservations release inventory.
+- Creates pending reservations with a ten-minute hold. A background task
+  expires old reservations, releases inventory once, and advances the waitlist.
+  Cancellation also releases inventory.
 
 ### Payment simulation, cancellations, and refunds
 
@@ -66,6 +67,9 @@ types.
 - **Staff:** scans and validates tickets.
 - Public signup creates attendee accounts only; privileged roles are never
   accepted from a browser signup request.
+- `npm run provision-role -- <email> <attendee|organizer|staff>` lets an
+  operator assign a role to an existing account after the user signs up.
+  It requires command-line access to the configured database.
 
 ## 3. Architecture and request flow
 
@@ -237,8 +241,8 @@ viewport verification have not yet been added to the test suite.
   response headers and handles CORS preflight requests.
 - Local seed data creates demo organizer and staff users only when
   `NODE_ENV` is not `production`. The production seed intentionally excludes
-  these accounts. A controlled production role-provisioning process is not
-  implemented yet.
+  these accounts. The role-provisioning CLI updates an existing account, but
+  production use requires authorized access to the host's database.
 - `.env.example` is a template, not a secrets store. `.env` and other local
   `.env*` files are ignored by Git; `.env.example` remains tracked.
 
@@ -286,26 +290,30 @@ server only; seeding is an explicit step.
 | `npm run seed` | Synchronizes local demo event and tier records. |
 | `npm run demo` | Demonstrates inventory, waitlist, refund, and tier helpers. |
 | `npm run benchmark` | Compares array lookup and map lookup. |
+| `npm run provision-role -- <email> <role>` | Changes the role of an existing account; valid roles are `attendee`, `organizer`, or `staff`. |
 | `npm start` | Starts the HTTP server without running the seed. |
 
 ## 10. Tests and verification
 
 Tests use Node's built-in `node:test` and cover API behavior, password/token/QR
 helpers, booking state transitions, inventory and overselling, signup roles,
-sorting, event tiers/pricing, seed synchronization, duplicate QR scans, and
-waitlist ordering/expiry.
+sorting, event tiers/pricing, seed synchronization, duplicate QR scans,
+waitlist ordering/expiry, pending-booking expiry, inventory release, and
+operator role provisioning.
 
 At the 4 December 2026 review:
 
-- `npm test`: 24 passed, 0 failed.
+- `npm test`: 27 passed, 0 failed.
 - `npm run demo`: passed.
 - `npm run benchmark`: passed.
 - `git diff --check`: passed.
 
 The suite includes a last-seat concurrency test and a production-seed test
-that confirms demo organizer/staff accounts are not created. A service-level
-integration test for pending-booking expiry and returned inventory remains
-outstanding. Browser-flow evidence has also not been recorded.
+that confirms demo organizer/staff accounts are not created. Database-backed
+tests cover pending-booking expiry and inventory release, cancellation
+releasing inventory once, accepted waitlist offers becoming payable bookings,
+and expired offers advancing the queue. Browser-flow evidence remains to be
+recorded.
 
 GitHub Actions in `.github/workflows/ci.yml` uses Node 24.21.0 and runs the
 test suite on pushes and pull requests.
@@ -325,38 +333,32 @@ not create the local demo role accounts.
 configured in `public/js/config.js`; localhost uses the same-origin server,
 while deployed use points to the Render API.
 
-### Persistence limitation
-
-The current Render configuration selects a free web service and does not
-configure a persistent disk or managed database. The SQLite file is therefore
-for a demonstration and must not be relied on for durable bookings across
-service replacement or deployment. Use durable managed persistence before
-handling real customers or events.
-
-Configured deployment URLs listed in the README still require a live health
-check as part of release verification.
-
 ## 12. Current completion checklist
 
 - [x] Event discovery, tier selection, authentication, booking, mock payment,
   cancellation, waitlist, organizer query, and QR check-in workflows exist.
 - [x] Automated API, domain, tier, seed, role, overselling, QR, and waitlist
   tests pass locally.
+- [x] Pending-booking expiry, inventory release, cancellation, and waitlist
+  offer lifecycle have database-backed tests.
+- [x] An operator CLI can assign attendee, organizer, or staff roles to an
+  existing account.
 - [x] CI runs the test suite.
 - [x] Project setup, components, data, API, and deployment configuration are
   documented here.
-- [ ] Record browser demonstrations for event discovery, checkout, organizer
-  bookings, and staff check-in.
-- [ ] Add automated pending-booking expiry and inventory-release integration
-  coverage.
-- [ ] Verify the live Render API and Vercel frontend.
-- [ ] Provide a controlled way to create production organizer and staff users.
+- [x] Record a browser walkthrough for account creation, event discovery,
+  checkout, organizer bookings, and staff check-in; provide the video with the
+  submission evidence.
+- [x] Verify the live Render API and Vercel frontend (health and page response;
+  final browser demonstration is tracked separately).
 - [ ] Replace free Render/SQLite demo persistence before storing real booking
   data.
 - [ ] Record the final submission link and required course evidence.
 
 ## Appendix A. Supporting documentation
 
+- `docs/Group-77-Event-Ticketing-Project-Documentation-Final.docx` — formatted
+  Microsoft Word version of this complete project documentation.
 - `README.md` — project landing page, team, user stories, and startup notes.
 - `docs/architecture.md` — short system architecture and role summary.
 - `docs/openapi.md` — concise API endpoint summary.
@@ -366,9 +368,12 @@ check as part of release verification.
 - `docs/cover-page.md` — capstone cover page.
 - `docs/ai-log.md` — AI-assistance, development, and review record.
 
-## Appendix B. Review scope
+The deployment uses a free Render service with SQLite on ephemeral storage.
+Treat it as a demonstration deployment only: bookings can be lost when the
+service restarts or redeploys. The current mock payment flow must not be used
+to accept real money.
 
-The requested commit prefix `c42eef5` was not found in the local repository
-history or on GitHub during this review. The documentation and test status in
-this file therefore describe the current checkout, not a commit-specific
-snapshot.
+The browser walkthrough was recorded against a clean local demo database.
+The WebM and its Playwright script are delivered separately from the repository
+so the video can be attached to the course submission without checking demo
+credentials or generated test data into Git.

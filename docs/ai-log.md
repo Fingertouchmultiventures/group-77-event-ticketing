@@ -101,7 +101,22 @@ with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
   control while retaining `.env.example`.
 - **Verified:** `npm test` reports 24 passing tests; `npm run demo`,
   `npm run benchmark`, and `git diff --check` pass.
-- **Documentation:** Added `docs/project-documentation.md`, corrected the
-  ticket count and guide link, and documented waitlist-offer acceptance.
-- **Still outstanding:** Browser end-to-end evidence, pending-booking-expiry
-  integration coverage, and live deployment verification.
+- **Follow-up changes:** Pending bookings now expire transactionally, release
+  inventory once, and advance the waitlist. Waitlist offer acceptance and
+  expiration use transactions. Checkout now loads its API configuration.
+- **Operator tooling:** Added `npm run provision-role -- <email> <role>` to
+  update the role of an existing account; it does not create accounts or allow
+  public self-assignment.
+- **Verified:** The complete suite now reports 27 passing tests, including
+  database-backed expiry, cancellation, waitlist offer/payment, expired-offer
+  advancement, and role-provisioning coverage. `npm run demo` and
+  `npm run benchmark` also pass.
+- **Verified:** The hosted Render health endpoint and Vercel frontend both
+  returned HTTP 200. This confirms availability, not durable production
+  storage; Render's free SQLite storage remains demonstration-only.
+- **Recorded:** A 38-second browser walkthrough demonstrates account creation,
+  event discovery, mock checkout, organizer bookings, and staff QR check-in.
+  The WebM and its Playwright script are delivered separately for submission.
+- **Documentation:** Updated the complete project guide and generated a
+  refreshed Microsoft Word document from it. The course submission URL remains
+  to be supplied by the team.

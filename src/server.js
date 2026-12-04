@@ -1,12 +1,13 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { initDb, db } from "./lib/db.js";
+import { initDb } from "./lib/db.js";
 import { handleEvents } from "./routes/eventsRoutes.js";
 import { handleAuth } from "./routes/authRoutes.js";
 import { handleBookings } from "./routes/bookingsRoutes.js";
 import { handleMisc } from "./routes/miscRoutes.js";
-import { expireOffers, offerNext } from "./service/waitlistService.js";
+import { expireOffers } from "./service/waitlistService.js";
+import { expirePendingBookings } from "./service/bookingExpiryService.js";
 import { ticketTiers } from "../data/ticketTiers.js";
 import { eventsData } from "../data/events.js";
 import { config } from "../data/config.js";
@@ -23,12 +24,7 @@ const mime = {
 };
 
 setInterval(() => {
-  const expired = db.prepare(`SELECT * FROM bookings WHERE status='pending' AND expires_at < ?`).all(Date.now());
-  for (const booking of expired) {
-    db.prepare(`UPDATE bookings SET status='expired' WHERE id=?`).run(booking.id);
-    db.prepare(`UPDATE ticket_tiers SET sold = sold - ? WHERE id=?`).run(booking.qty, booking.tier_id);
-    offerNext(booking.tier_id);
-  }
+  expirePendingBookings();
   expireOffers();
 }, 60000);
 

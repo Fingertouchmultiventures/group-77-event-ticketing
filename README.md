@@ -229,13 +229,18 @@ As an organizer, I want to view bookings for my events so that I can monitor sal
 - [x] Static event discovery and role pages are implemented.
 - [x] Focused domain and utility tests are implemented.
 - [x] Overselling, authentication, role, API, and duplicate QR tests are implemented.
+- [x] Pending-booking expiry releases inventory and advances the waitlist.
+- [x] Cancellation and waitlist-offer lifecycle are covered by database tests.
+- [x] An operator CLI can assign roles to existing accounts.
 - [x] GitHub Actions CI runs `npm test`.
-- [ ] Final browser end-to-end testing and screenshots remain to be recorded by the team.
-- [ ] Live Render and Vercel URLs remain to be verified and recorded.
+- [x] Browser walkthrough recorded for attendee checkout, organizer bookings,
+  and staff check-in; include the separately delivered WebM in the submission.
+- [ ] Final course submission link remains to be provided.
+- [ ] Durable production storage is required before real booking data is used.
 
 ## Capstone Documentation
 
-- [Complete project documentation (Microsoft Word)](docs/Group-77-Event-Ticketing-Project-Documentation.docx)
+- [Complete project documentation (Microsoft Word)](docs/Group-77-Event-Ticketing-Project-Documentation-Final.docx)
 - [Complete project documentation](docs/project-documentation.md)
 - [Nine-class build guide](docs/builds/build.md)
 - [Nine build milestones](docs/milestones.md)
@@ -253,7 +258,20 @@ npm run seed
 npm start
 ```
 
+To assign an existing account a role, run:
+
+```bash
+npm run provision-role -- attendee@example.com organizer
+```
+
+Valid roles are `attendee`, `organizer`, and `staff`. This requires access to
+the database used by the running service; the hosted SQLite deployment is
+ephemeral and for demonstration only.
+
 ## Live deployments
 
 - Vercel frontend: https://public-psi-flame-95.vercel.app
 - Render backend: https://group-77-event-ticketing.onrender.com
+
+The application uses mock payments and ephemeral SQLite on the free Render
+service. Do not use it to process real payments or store real booking data.
