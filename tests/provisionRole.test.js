@@ -63,6 +63,27 @@ test("operator role provisioning updates only an existing account", async () => 
     assert.equal(secondRole, "organizer");
     assert.equal(ownerId, "attendee-1");
 
+    const ownerDemotion = spawnSync(process.execPath, [
+      "scripts/provision-role.js",
+      "attendee@example.test",
+      "attendee",
+    ], {
+      cwd: process.cwd(),
+      env: { ...process.env, DB_PATH: dbPath },
+      encoding: "utf8",
+    });
+    assert.notEqual(ownerDemotion.status, 0);
+    assert.match(ownerDemotion.stderr, /Cannot change the catalog owner's role/);
+
+    const afterDemotionAttempt = new DatabaseSync(dbPath);
+    const unchangedOwnerRole = afterDemotionAttempt.prepare(`SELECT role FROM users WHERE email=?`)
+      .get("attendee@example.test").role;
+    const unchangedCatalogOwner = afterDemotionAttempt.prepare(`SELECT value FROM catalog_settings WHERE key='owner_id'`)
+      .get().value;
+    afterDemotionAttempt.close();
+    assert.equal(unchangedOwnerRole, "organizer");
+    assert.equal(unchangedCatalogOwner, "attendee-1");
+
     const reseedResult = spawnSync(process.execPath, ["scripts/seed.js"], {
       cwd: process.cwd(),
       env: { ...process.env, DB_PATH: dbPath },
