@@ -278,8 +278,9 @@ For local development only, `npm run seed` creates `organizer@g77.local` and
 create these demo accounts. For hosted deployments such as Render, set
 `ORGANIZER_EMAIL` and `ORGANIZER_PASSWORD` (and optionally `STAFF_EMAIL` and
 `STAFF_PASSWORD`) in environment variables so startup seeding provisions your
-organizer and staff accounts; signed-in organizers can also assign `staff` or
-`organizer` roles to existing accounts from the Organizer dashboard.
+organizer and staff accounts; signed-in organizers can also create accounts,
+view user data, update roles, and delete non-owner users from the Organizer
+dashboard.
 
 ### Passwords and account recovery
 

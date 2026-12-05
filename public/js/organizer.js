@@ -59,8 +59,20 @@ document.getElementById("exportBtn").addEventListener("click", () => {
   link.click();
 });
 
+function showMessage(element, message) {
+  element.textContent = message;
+  element.hidden = false;
+}
+
+function hideMessage(element) {
+  element.hidden = true;
+  element.textContent = "";
+}
+
 async function loadUsers() {
   const list = document.getElementById("usersList");
+  const actionError = document.getElementById("usersActionError");
+  const actionSuccess = document.getElementById("usersActionSuccess");
   try {
     const response = await fetch(`${window.G77_API_BASE}/api/organizer/users`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -68,15 +80,84 @@ async function loadUsers() {
     if (!response.ok) return;
     const users = await response.json();
     list.innerHTML = "";
+    if (!users.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No users found.";
+      list.appendChild(empty);
+      return;
+    }
     for (const account of users) {
       const row = document.createElement("div");
       row.className = "user-row";
-      const identity = document.createElement("span");
-      identity.textContent = `${account.name || "Unnamed"} (${account.email})`;
-      const roleTag = document.createElement("span");
-      roleTag.className = "tag";
-      roleTag.textContent = account.role;
-      row.append(identity, roleTag);
+      row.style.flexWrap = "wrap";
+
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = account.name || "Unnamed";
+      const meta = document.createElement("div");
+      meta.className = "muted";
+      meta.textContent = `${account.email} • ${account.booking_count ?? 0} booking(s) • ID: ${account.id}`;
+      info.append(name, meta);
+
+      const controls = document.createElement("div");
+      controls.className = "header-actions";
+
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", `Role for ${account.email}`);
+      select.style.width = "auto";
+      select.style.minHeight = "38px";
+      for (const roleOption of ["attendee", "staff", "organizer"]) {
+        const opt = document.createElement("option");
+        opt.value = roleOption;
+        opt.textContent = roleOption;
+        opt.selected = account.role === roleOption;
+        select.appendChild(opt);
+      }
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "btn btn-outline";
+      saveBtn.textContent = "Save role";
+      saveBtn.addEventListener("click", async () => {
+        hideMessage(actionError);
+        hideMessage(actionSuccess);
+        const res = await fetch(`${window.G77_API_BASE}/api/organizer/roles`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ email: account.email, role: select.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) return showMessage(actionError, data.message);
+        showMessage(actionSuccess, `Updated ${data.user.email} to ${data.user.role}.`);
+        loadUsers();
+      });
+
+      controls.append(select, saveBtn);
+
+      if (account.id !== user.id) {
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn btn-outline";
+        deleteBtn.style.color = "#a43126";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", async () => {
+          if (!confirm(`Delete user ${account.email}? This will also remove their bookings.`)) return;
+          hideMessage(actionError);
+          hideMessage(actionSuccess);
+          const res = await fetch(`${window.G77_API_BASE}/api/organizer/users/${encodeURIComponent(account.id)}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await res.json();
+          if (!res.ok) return showMessage(actionError, data.message);
+          showMessage(actionSuccess, `Deleted user ${data.email}.`);
+          loadUsers();
+        });
+        controls.appendChild(deleteBtn);
+      }
+
+      row.append(info, controls);
       list.appendChild(row);
     }
   } catch {
@@ -84,12 +165,41 @@ async function loadUsers() {
   }
 }
 
+document.getElementById("refreshUsersBtn").addEventListener("click", loadUsers);
+
+document.getElementById("createUserForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("createUserError");
+  const success = document.getElementById("createUserSuccess");
+  hideMessage(error);
+  hideMessage(success);
+  try {
+    const response = await fetch(`${window.G77_API_BASE}/api/organizer/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        name: document.getElementById("createUserName").value.trim(),
+        email: document.getElementById("createUserEmail").value.trim(),
+        password: document.getElementById("createUserPassword").value,
+        role: document.getElementById("createUserRole").value,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) return showMessage(error, data.message);
+    document.getElementById("createUserForm").reset();
+    showMessage(success, `Created ${data.user.email} as ${data.user.role}.`);
+    loadUsers();
+  } catch {
+    showMessage(error, "Could not reach the server. Please try again.");
+  }
+});
+
 document.getElementById("roleForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const error = document.getElementById("roleError");
   const success = document.getElementById("roleSuccess");
-  error.hidden = true;
-  success.hidden = true;
+  hideMessage(error);
+  hideMessage(success);
   try {
     const response = await fetch(`${window.G77_API_BASE}/api/organizer/roles`, {
       method: "POST",
@@ -100,18 +210,12 @@ document.getElementById("roleForm").addEventListener("submit", async (event) => 
       }),
     });
     const data = await response.json();
-    if (!response.ok) {
-      error.textContent = data.message;
-      error.hidden = false;
-      return;
-    }
+    if (!response.ok) return showMessage(error, data.message);
     document.getElementById("roleForm").reset();
-    success.textContent = `Updated ${data.user.email} to ${data.user.role}.`;
-    success.hidden = false;
+    showMessage(success, `Updated ${data.user.email} to ${data.user.role}.`);
     loadUsers();
   } catch {
-    error.textContent = "Could not reach the server. Please try again.";
-    error.hidden = false;
+    showMessage(error, "Could not reach the server. Please try again.");
   }
 });
 

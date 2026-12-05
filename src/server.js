@@ -8,7 +8,7 @@ import { handleBookings } from "./routes/bookingsRoutes.js";
 import { handleMisc } from "./routes/miscRoutes.js";
 import { expireOffers } from "./service/waitlistService.js";
 import { expirePendingBookings } from "./service/bookingExpiryService.js";
-import { seedCatalog } from "./service/catalogSeedService.js";
+import { seedCatalog, syncConfiguredAccounts } from "./service/catalogSeedService.js";
 import { ticketTiers } from "../data/ticketTiers.js";
 import { eventsData } from "../data/events.js";
 import { config } from "../data/config.js";
@@ -16,6 +16,7 @@ import { config } from "../data/config.js";
 initDb();
 const hasPublishedEvents = db.prepare(`SELECT 1 FROM events WHERE status='published' LIMIT 1`).get();
 if (!hasPublishedEvents) seedCatalog();
+syncConfiguredAccounts();
 const PORT = process.env.PORT || 3000;
 const publicDir = path.join(process.cwd(), "public");
 const mime = {
@@ -39,7 +40,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'");
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     return res.end();

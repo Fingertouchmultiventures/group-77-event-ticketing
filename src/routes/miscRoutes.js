@@ -1,7 +1,7 @@
 import { getAuthUser } from "../lib/auth.js";
 import { joinWaitlist, expireOffers, acceptOffer } from "../service/waitlistService.js";
 import { scanQr } from "../service/checkinService.js";
-import { assignRoleByEmail, listUsers } from "../service/roleService.js";
+import { assignRoleByEmail, createUserByOrganizer, deleteUserById, listUsers } from "../service/roleService.js";
 import { db } from "../lib/db.js";
 
 function send(res, status, body) {
@@ -41,6 +41,19 @@ export function handleMisc(req, res, url, body) {
         return send(res, 403, { error: "FORBIDDEN", message: "Organizer only." });
       }
       return send(res, 200, listUsers());
+    }
+    if (req.method === "POST" && url.pathname === "/api/organizer/users") {
+      if (user.role !== "organizer") {
+        return send(res, 403, { error: "FORBIDDEN", message: "Organizer only." });
+      }
+      return send(res, 201, createUserByOrganizer(body));
+    }
+    if (req.method === "DELETE" && /^\/api\/organizer\/users\/[^/]+$/.test(url.pathname)) {
+      if (user.role !== "organizer") {
+        return send(res, 403, { error: "FORBIDDEN", message: "Organizer only." });
+      }
+      const targetUserId = decodeURIComponent(url.pathname.split("/")[4]);
+      return send(res, 200, deleteUserById(targetUserId, user.userId));
     }
     if (req.method === "POST" && url.pathname === "/api/organizer/roles") {
       if (user.role !== "organizer") {

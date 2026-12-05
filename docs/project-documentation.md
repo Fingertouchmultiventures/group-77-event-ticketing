@@ -211,7 +211,9 @@ Authorization: Bearer <token>
 |---|---|---|---|
 | POST | `/api/checkin/scan` | Staff | Validate a signed QR payload and check in its paid booking once. |
 | GET | `/api/organizer/bookings` | Organizer | List bookings for events owned by the organizer. |
-| GET | `/api/organizer/users` | Organizer | List user accounts and roles without password hashes. |
+| GET | `/api/organizer/users` | Organizer | List user accounts and booking counts without password hashes. |
+| POST | `/api/organizer/users` | Organizer | Create an attendee, staff, or organizer account directly. |
+| DELETE | `/api/organizer/users/:id` | Organizer | Delete a non-owner user account and release held seats. |
 | POST | `/api/organizer/roles` | Organizer | Assign `attendee`, `staff`, or `organizer` role to an existing account. |
 
 The API summary in `docs/openapi.md` is the compact route list. Route

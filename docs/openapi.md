@@ -34,7 +34,9 @@
 |---|---|---|
 | POST | `/api/checkin/scan` | Check in a valid paid ticket |
 | GET | `/api/organizer/bookings` | View organizer-owned bookings |
-| GET | `/api/organizer/users` | List user accounts and roles (organizer only) |
+| GET | `/api/organizer/users` | List user accounts and booking counts (organizer only) |
+| POST | `/api/organizer/users` | Create a user account with an explicit role (organizer only) |
+| DELETE | `/api/organizer/users/:id` | Delete a non-owner user account (organizer only) |
 | POST | `/api/organizer/roles` | Assign attendee, staff, or organizer role by email (organizer only) |
 
 Authenticated requests use `Authorization: Bearer <token>`.

@@ -5,25 +5,7 @@ import { newId } from "../domain/ids.js";
 import { hashPassword } from "../lib/auth.js";
 import { claimCatalogOwnershipIfUnset } from "./roleService.js";
 
-function getSeedAccounts() {
-  const accounts = new Map();
-  if (process.env.NODE_ENV !== "production") {
-    accounts.set("organizer@g77.local", {
-      id: "organizer-77",
-      name: "Ademola Kehinde Matthew",
-      email: "organizer@g77.local",
-      password: "Password123",
-      role: "organizer",
-    });
-    accounts.set("staff@g77.local", {
-      id: "staff-77",
-      name: "Demo Staff",
-      email: "staff@g77.local",
-      password: "Password123",
-      role: "staff",
-    });
-  }
-
+function getConfiguredAccounts() {
   const configuredSpecs = [
     {
       role: "organizer",
@@ -41,20 +23,86 @@ function getSeedAccounts() {
     },
   ];
 
+  const configured = [];
   for (const spec of configuredSpecs) {
     const email = process.env[spec.emailEnv]?.trim().toLowerCase();
-    const password = process.env[spec.passwordEnv];
-    if (!email || !password || password.length < 8 || !email.includes("@")) continue;
-    accounts.set(email, {
+    const password = process.env[spec.passwordEnv]?.replace(/[\r\n]+$/g, "");
+    if (!email || !password || !email.includes("@")) continue;
+    configured.push({
       id: newId(),
       name: process.env[spec.nameEnv]?.trim() || spec.defaultName,
       email,
       password,
       role: spec.role,
+      syncPassword: true,
+    });
+  }
+  return configured;
+}
+
+function getSeedAccounts() {
+  const accounts = new Map();
+  if (process.env.NODE_ENV !== "production") {
+    accounts.set("organizer@g77.local", {
+      id: "organizer-77",
+      name: "Ademola Kehinde Matthew",
+      email: "organizer@g77.local",
+      password: "Password123",
+      role: "organizer",
+      syncPassword: false,
+    });
+    accounts.set("staff@g77.local", {
+      id: "staff-77",
+      name: "Demo Staff",
+      email: "staff@g77.local",
+      password: "Password123",
+      role: "staff",
+      syncPassword: false,
     });
   }
 
+  for (const account of getConfiguredAccounts()) {
+    accounts.set(account.email, account);
+  }
+
   return [...accounts.values()];
+}
+
+function upsertSeedAccounts(accounts) {
+  for (const user of accounts) {
+    const passwordHash = hashPassword(user.password);
+    if (user.syncPassword) {
+      db.prepare(`INSERT INTO users (id, name, email, password_hash, role) VALUES (?,?,?,?,?)
+        ON CONFLICT(email) DO UPDATE SET name=excluded.name, role=excluded.role, password_hash=excluded.password_hash`)
+        .run(user.id, user.name, user.email, passwordHash, user.role);
+    } else {
+      db.prepare(`INSERT INTO users (id, name, email, password_hash, role) VALUES (?,?,?,?,?)
+        ON CONFLICT(email) DO UPDATE SET name=excluded.name, role=excluded.role`)
+        .run(user.id, user.name, user.email, passwordHash, user.role);
+    }
+    if (user.role === "organizer" && user.id !== "organizer-77") {
+      const stored = db.prepare(`SELECT id FROM users WHERE email=?`).get(user.email);
+      if (stored) claimCatalogOwnershipIfUnset(stored.id);
+    }
+  }
+}
+
+/**
+ * Syncs environment-configured organizer and staff accounts into the database.
+ */
+export function syncConfiguredAccounts() {
+  initDb();
+  const configured = getConfiguredAccounts();
+  if (!configured.length) return;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    upsertSeedAccounts(configured);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+  console.log(`Synced configured accounts: ${configured.map((account) => `${account.email} (${account.role})`).join(", ")}`);
 }
 
 export function seedCatalog() {
@@ -129,16 +177,7 @@ export function seedCatalog() {
       }
     }
 
-    for (const user of seedAccounts) {
-      db.prepare(`INSERT INTO users (id, name, email, password_hash, role) VALUES (?,?,?,?,?)
-        ON CONFLICT(email) DO UPDATE SET name=excluded.name, role=excluded.role`).run(
-          user.id, user.name, user.email, hashPassword(user.password), user.role,
-        );
-      if (user.role === "organizer" && user.id !== "organizer-77") {
-        const stored = db.prepare(`SELECT id FROM users WHERE email=?`).get(user.email);
-        if (stored) claimCatalogOwnershipIfUnset(stored.id);
-      }
-    }
+    upsertSeedAccounts(seedAccounts);
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");

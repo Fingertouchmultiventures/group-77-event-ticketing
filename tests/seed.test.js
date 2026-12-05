@@ -144,6 +144,36 @@ test("production seed provisions configured organizer and staff accounts", () =>
     assert.equal(staff.role, "staff");
     assert.equal(catalogOwner.value, owner.id);
     assert.equal(demoUsers, 0);
+
+    const rotateResult = spawnSync(process.execPath, ["scripts/seed.js"], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        DB_PATH: dbPath,
+        NODE_ENV: "production",
+        TOKEN_SECRET: "production-test-token-secret",
+        PASSWORD_PEPPER: "production-test-password-pepper",
+        ORGANIZER_EMAIL: "owner@example.test",
+        ORGANIZER_PASSWORD: "NewOwnerPassword123",
+      },
+      encoding: "utf8",
+    });
+    assert.equal(rotateResult.status, 0, rotateResult.stderr);
+
+    const checkLoginScript = `
+      process.env.DB_PATH = ${JSON.stringify(dbPath)};
+      process.env.NODE_ENV = "production";
+      process.env.TOKEN_SECRET = "production-test-token-secret";
+      process.env.PASSWORD_PEPPER = "production-test-password-pepper";
+      const { login } = await import("./src/service/authService.js");
+      console.log(login({ email: "owner@example.test", password: "NewOwnerPassword123" }).user.role);
+    `;
+    const loginCheck = spawnSync(process.execPath, ["--input-type=module", "-e", checkLoginScript], {
+      cwd: process.cwd(),
+      encoding: "utf8",
+    });
+    assert.equal(loginCheck.status, 0, loginCheck.stderr);
+    assert.equal(loginCheck.stdout.trim(), "organizer");
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }

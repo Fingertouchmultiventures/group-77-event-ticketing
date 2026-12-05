@@ -186,6 +186,39 @@ test("API guards routes and serves event images", async () => {
       body: JSON.stringify({ qr: "invalid" }),
     });
     assert.equal(staffCheckin.status, 400);
+
+    const createStaff = await fetch(`${baseUrl}/api/organizer/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${organizerSession.token}` },
+      body: JSON.stringify({
+        name: "Gate Staff",
+        email: "gate2@g77.test",
+        password: "StaffPassword123",
+        role: "staff",
+      }),
+    });
+    assert.equal(createStaff.status, 201);
+    const createdStaff = await createStaff.json();
+    assert.equal(createdStaff.user.role, "staff");
+
+    const deleteSelf = await fetch(`${baseUrl}/api/organizer/users/${encodeURIComponent(organizerSession.user.id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${organizerSession.token}` },
+    });
+    assert.equal(deleteSelf.status, 400);
+
+    const deleteStaff = await fetch(`${baseUrl}/api/organizer/users/${encodeURIComponent(createdStaff.user.id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${organizerSession.token}` },
+    });
+    assert.equal(deleteStaff.status, 200);
+
+    const deletedStaffLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "gate2@g77.test", password: "StaffPassword123" }),
+    });
+    assert.equal(deletedStaffLogin.status, 401);
   } finally {
     if (child.exitCode === null) {
       await new Promise((resolve) => {
