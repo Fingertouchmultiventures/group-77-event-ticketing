@@ -13,7 +13,7 @@ test("expired pending bookings release inventory and advance the waitlist once",
   try {
     initDb();
     const { expirePendingBookings } = await import("../src/service/bookingExpiryService.js");
-    const now = Date.now();
+    const now = Date.now() + 60 * 60 * 1000;
     db.prepare(`INSERT INTO events (id,organizer_id,title,starts_at,status)
       VALUES ('event-expiry','organizer-77','Expiry Test','2026-12-24T10:00:00','published')`).run();
     db.prepare(`INSERT INTO ticket_tiers
@@ -31,6 +31,10 @@ test("expired pending bookings release inventory and advance the waitlist once",
     assert.equal(db.prepare(`SELECT status FROM bookings WHERE id='booking-expiry'`).get().status, "expired");
     assert.equal(db.prepare(`SELECT sold FROM ticket_tiers WHERE id='tier-expiry'`).get().sold, 0);
     assert.equal(db.prepare(`SELECT status FROM waitlist WHERE id='wait-1'`).get().status, "offered");
+    assert.equal(
+      db.prepare(`SELECT offered_until FROM waitlist WHERE id='wait-1'`).get().offered_until,
+      now + 15 * 60 * 1000,
+    );
     assert.equal(db.prepare(`SELECT status FROM waitlist WHERE id='wait-2'`).get().status, "waiting");
 
     assert.equal(expirePendingBookings(now), 0);

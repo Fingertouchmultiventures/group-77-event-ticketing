@@ -20,7 +20,7 @@ export function expirePendingBookings(now = Date.now()) {
       if (releaseInventory.run(booking.qty, booking.tier_id, booking.qty).changes !== 1) {
         throw new Error(`Could not release inventory for expired booking ${booking.id}.`);
       }
-      offerNext(booking.tier_id);
+      offerNext(booking.tier_id, now);
       expiredCount++;
     }
 

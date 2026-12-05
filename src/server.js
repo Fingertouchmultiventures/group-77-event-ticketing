@@ -65,7 +65,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ ok: true, group: "Group 77", members: ["Ademola Kehinde", "Spectre"] }));
+    return res.end(JSON.stringify({ ok: true, group: "Group 77", members: ["Ademola Kehinde Matthew", "Adesanmi Dorcas Taiwo"] }));
   }
   if (url.pathname === "/api/tiers") {
     res.writeHead(200, { "Content-Type": "application/json" });

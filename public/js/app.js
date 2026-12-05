@@ -25,16 +25,44 @@ function render(events) {
     const dateLabel = event.ends_at
       ? `${formatDate(event.starts_at)} – ${formatDate(event.ends_at)}`
       : formatDate(event.starts_at);
-    card.innerHTML = `
-      <img src="${event.image}" alt="${event.title}">
-      <div class="card-body">
-        <span class="tag">${event.category || event.description || "Event"}</span>
-        <h3>${event.title}</h3>
-        <p class="muted">${event.venue} • ${event.city}</p>
-        <p class="muted">${dateLabel}${event.schedule ? ` · ${event.schedule}` : ""}</p>
-        <div class="card-foot"><span>${formatPrice(event.from_price)}</span><span>${event.seats_left} left</span></div>
-        <a class="btn btn-gold" href="/pages/event.html?id=${encodeURIComponent(event.id)}" style="margin-top:10px">Choose tickets</a>
-      </div>`;
+    const image = document.createElement("img");
+    image.src = event.image;
+    image.alt = event.title;
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = event.category || event.description || "Event";
+
+    const title = document.createElement("h3");
+    title.textContent = event.title;
+
+    const venue = document.createElement("p");
+    venue.className = "muted";
+    venue.textContent = `${event.venue} • ${event.city}`;
+
+    const schedule = document.createElement("p");
+    schedule.className = "muted";
+    schedule.textContent = `${dateLabel}${event.schedule ? ` · ${event.schedule}` : ""}`;
+
+    const footer = document.createElement("div");
+    footer.className = "card-foot";
+    const price = document.createElement("span");
+    price.textContent = formatPrice(event.from_price);
+    const seats = document.createElement("span");
+    seats.textContent = `${event.seats_left} left`;
+    footer.append(price, seats);
+
+    const link = document.createElement("a");
+    link.className = "btn btn-gold";
+    link.href = `/pages/event.html?id=${encodeURIComponent(event.id)}`;
+    link.style.marginTop = "10px";
+    link.textContent = "Choose tickets";
+
+    body.append(tag, title, venue, schedule, footer, link);
+    card.append(image, body);
     grid.appendChild(card);
   }
 }

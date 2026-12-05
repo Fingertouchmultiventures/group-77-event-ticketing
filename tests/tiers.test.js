@@ -71,7 +71,7 @@ test("every event has the named organizer and references existing tiers", () => 
   const tierIds = new Set(ticketTiers.map((tier) => tier.id));
   assert.equal(eventsData.length, 7);
   for (const event of eventsData) {
-    assert.equal(event.organizerName, "Ademola Kehinde");
+    assert.equal(event.organizerName, "Ademola Kehinde Matthew");
     for (const tierId of event.tierIds) {
       assert.ok(tierIds.has(tierId), `${event.id} references missing tier ${tierId}`);
     }

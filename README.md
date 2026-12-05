@@ -16,8 +16,8 @@ project for Nigerian events. It uses mock payments and does not move real money.
 
 ## Team
 
-- Ademola Kehinde - Group Leader, coordination, documentation, and backend (fingertouchmultiverse)
-- Spectre - frontend and backend
+- Ademola Kehinde Matthew - Group Leader, coordination, documentation, and backend (fingertouchmultiverse)
+- Adesanmi Dorcas Taiwo - frontend and backend (spectredev25-star)
 
 ## User Stories
 
@@ -268,6 +268,9 @@ npm run provision-role -- attendee@example.com organizer
 Valid roles are `attendee`, `organizer`, and `staff`. This requires access to
 the database used by the running service; the hosted SQLite deployment is
 ephemeral and for demonstration only.
+
+The first account promoted to `organizer` becomes the owner of the seeded
+catalog events. This ownership is retained when the catalog is seeded again.
 
 ## Live deployments
 

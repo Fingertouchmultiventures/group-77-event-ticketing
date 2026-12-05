@@ -55,13 +55,14 @@ test("seed syncs the event and tier catalog and preserves booking history", asyn
     const eventBookingTier = seededDb.prepare(`SELECT tier_id FROM bookings WHERE id=?`).get("legacy-festival-booking").tier_id;
     const obsoleteEventStatus = seededDb.prepare(`SELECT status FROM events WHERE id=?`).get("evt-obsolete-market").status;
     const obsoleteTierActive = seededDb.prepare(`SELECT is_active FROM ticket_tiers WHERE id=?`).get("obsolete-market-tier").is_active;
+    const dsaEventStatus = seededDb.prepare(`SELECT status FROM events WHERE id=?`).get("evt-dsa-2-cohort-checkpoints").status;
     seededDb.close();
 
     const expectedTierNames = eventsData.flatMap((event) => event.tierIds.map((tierId) => {
       const tier = ticketTiers.find((candidate) => candidate.id === tierId);
       return `${event.id}:${tier.name}`;
     })).sort();
-    assert.equal(publishedEvents, 6);
+    assert.equal(publishedEvents, 7);
     assert.equal(activeTiers, 49);
     assert.deepEqual(activeTierNames, expectedTierNames);
     assert.equal(oldEventStatus, "archived");
@@ -70,11 +71,12 @@ test("seed syncs the event and tier catalog and preserves booking history", asyn
     assert.equal(asoOkeEvent.title, "Aso Oke Fest");
     assert.equal(asoOkeEvent.venue, "J. Randle Centre for Yorùbá Culture & History, Onikan, Lagos Island");
     assert.equal(asoOkeEvent.city, "Lagos");
-    assert.equal(asoOkeEvent.organizer_name, "Ademola Kehinde");
+    assert.equal(asoOkeEvent.organizer_name, "Ademola Kehinde Matthew");
     assert.equal(legacyTierActive, 0);
     assert.equal(eventBookingTier, "legacy-table-10");
     assert.equal(obsoleteEventStatus, "archived");
     assert.equal(obsoleteTierActive, 0);
+    assert.equal(dsaEventStatus, "published");
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }

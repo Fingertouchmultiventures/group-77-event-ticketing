@@ -15,6 +15,7 @@ export function initDb() {
     CREATE TABLE IF NOT EXISTS payments (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, mock_ref TEXT, amount_kobo INTEGER NOT NULL CHECK(amount_kobo >= 0), status TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS waitlist (id TEXT PRIMARY KEY, tier_id TEXT NOT NULL, user_id TEXT NOT NULL, position INTEGER NOT NULL CHECK(position > 0), status TEXT NOT NULL DEFAULT 'waiting', offered_until INTEGER, UNIQUE(tier_id, user_id));
     CREATE TABLE IF NOT EXISTS checkins (id TEXT PRIMARY KEY, booking_id TEXT UNIQUE NOT NULL, staff_id TEXT NOT NULL, scanned_at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS catalog_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   `);
   const eventColumns = new Set(db.prepare(`PRAGMA table_info(events)`).all().map((column) => column.name));
   for (const [name, definition] of Object.entries({

@@ -26,7 +26,7 @@ async function load() {
     eventTitle.textContent = event.title;
     eventMeta.textContent = `${event.category || "Event"} · ${event.venue} · ${event.city}`;
     eventMeta.textContent += event.ends_at ? ` · ${formatDate(event.starts_at)} – ${formatDate(event.ends_at)}` : ` · ${formatDate(event.starts_at)}`;
-    eventOrganizer.textContent = `Organizer: ${event.organizer_name || "Ademola Kehinde"}`;
+    eventOrganizer.textContent = `Organizer: ${event.organizer_name || "Ademola Kehinde Matthew"}`;
     eventSchedule.textContent = event.schedule || "";
     eventDescription.textContent = event.description || "";
     render(event.tiers || []);

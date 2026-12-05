@@ -5,6 +5,7 @@ import { hashPassword } from "../lib/auth.js";
 
 export function seedCatalog() {
   initDb();
+  const catalogOwnerId = db.prepare(`SELECT value FROM catalog_settings WHERE key='owner_id'`).get()?.value || "organizer-77";
 
   const tiersById = new Map(ticketTiers.map((tier) => [tier.id, tier]));
   const eventIds = new Set();
@@ -19,7 +20,7 @@ export function seedCatalog() {
   }
 
   const demoUsers = process.env.NODE_ENV === "production" ? [] : [
-    { id: "organizer-77", name: "Ademola Kehinde", email: "organizer@g77.local", role: "organizer" },
+    { id: "organizer-77", name: "Ademola Kehinde Matthew", email: "organizer@g77.local", role: "organizer" },
     { id: "staff-77", name: "Demo Staff", email: "staff@g77.local", role: "staff" },
   ];
 
@@ -28,13 +29,13 @@ export function seedCatalog() {
     const currentEventIds = eventsData.map((event) => event.id);
     const currentEventPlaceholders = currentEventIds.map(() => "?").join(",");
     db.prepare(`UPDATE events SET status='archived'
-      WHERE organizer_id='organizer-77' AND id LIKE 'evt-%'
-        AND id NOT IN (${currentEventPlaceholders})`).run(...currentEventIds);
+      WHERE organizer_id IN (?, 'organizer-77') AND id LIKE 'evt-%'
+        AND id NOT IN (${currentEventPlaceholders})`).run(catalogOwnerId, ...currentEventIds);
     db.prepare(`UPDATE ticket_tiers SET is_active=0
       WHERE event_id IN (
         SELECT id FROM events
-        WHERE organizer_id='organizer-77' AND status='archived' AND id LIKE 'evt-%'
-      )`).run();
+        WHERE organizer_id IN (?, 'organizer-77') AND status='archived' AND id LIKE 'evt-%'
+      )`).run(catalogOwnerId);
 
     for (const event of eventsData) {
       db.prepare(`INSERT INTO events
@@ -45,7 +46,7 @@ export function seedCatalog() {
           category=excluded.category, venue=excluded.venue, city=excluded.city,
           starts_at=excluded.starts_at, ends_at=excluded.ends_at, schedule=excluded.schedule,
           status=excluded.status, image=excluded.image`).run(
-          event.id, "organizer-77", event.organizerName, event.title, event.description,
+          event.id, catalogOwnerId, event.organizerName, event.title, event.description,
           event.category, event.venue, event.city, event.startsAt, event.endsAt || null,
           event.schedule || null, event.status, event.image,
         );

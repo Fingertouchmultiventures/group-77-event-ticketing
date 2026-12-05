@@ -2,7 +2,7 @@
 ## Complete Project Documentation
 
 **Project:** Group 77 Capstone — Event Ticketing and Booking  
-**Prepared by:** Ademola Kehinde
+**Prepared by:** Ademola Kehinde Matthew
 **Date:** 4 December 2026
 **Implementation:** Node.js 24.21.0+, JavaScript ES modules, SQLite, static HTML/CSS/JavaScript  
 **Payment mode:** Simulation only; no real money is charged (Mock payment).
