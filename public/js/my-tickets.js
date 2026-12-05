@@ -1,5 +1,14 @@
+import { clearSession, syncSession } from "./session.js";
+
 const box = document.getElementById("ticketsBox");
-const token = localStorage.getItem("g77_token");
+const session = await syncSession();
+if (!session) location.replace("/pages/auth.html");
+const token = session.token;
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  clearSession();
+  location.href = "/";
+});
 
 async function load() {
   try {

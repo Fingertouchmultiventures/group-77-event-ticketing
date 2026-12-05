@@ -1,6 +1,7 @@
 import { getAuthUser } from "../lib/auth.js";
 import { joinWaitlist, expireOffers, acceptOffer } from "../service/waitlistService.js";
 import { scanQr } from "../service/checkinService.js";
+import { assignRoleByEmail, listUsers } from "../service/roleService.js";
 import { db } from "../lib/db.js";
 
 function send(res, status, body) {
@@ -34,6 +35,18 @@ export function handleMisc(req, res, url, body) {
         JOIN events e ON e.id=t.event_id WHERE e.organizer_id=? ORDER BY b.created_at DESC`)
         .all(user.userId);
       return send(res, 200, rows);
+    }
+    if (req.method === "GET" && url.pathname === "/api/organizer/users") {
+      if (user.role !== "organizer") {
+        return send(res, 403, { error: "FORBIDDEN", message: "Organizer only." });
+      }
+      return send(res, 200, listUsers());
+    }
+    if (req.method === "POST" && url.pathname === "/api/organizer/roles") {
+      if (user.role !== "organizer") {
+        return send(res, 403, { error: "FORBIDDEN", message: "Organizer only." });
+      }
+      return send(res, 200, assignRoleByEmail(body.email, body.role));
     }
     expireOffers();
   } catch (error) {

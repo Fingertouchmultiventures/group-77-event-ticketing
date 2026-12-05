@@ -1,3 +1,5 @@
+import { clearSession, dashboardForRole, saveSession, syncSession } from "./session.js";
+
 function show(element, message) {
   element.textContent = message;
   element.hidden = false;
@@ -6,6 +8,37 @@ function hide(element) {
   element.hidden = true;
   element.textContent = "";
 }
+
+async function postJson(path, payload) {
+  const response = await fetch(`${window.G77_API_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  return { response, data };
+}
+
+function showActiveSession(session) {
+  const card = document.getElementById("activeSessionCard");
+  if (!card || !session) return;
+  const dest = dashboardForRole(session.user.role);
+  document.getElementById("activeSessionText").textContent = `Signed in as ${session.user.name} (${session.user.role})`;
+  document.getElementById("activeSessionMeta").textContent = session.user.email;
+  const dashLink = document.getElementById("activeDashboardLink");
+  dashLink.href = dest.href;
+  dashLink.textContent = dest.label;
+  card.hidden = false;
+}
+
+document.getElementById("activeLogoutBtn")?.addEventListener("click", () => {
+  clearSession();
+  document.getElementById("activeSessionCard").hidden = true;
+});
+
+syncSession().then((session) => {
+  if (session) showActiveSession(session);
+});
 
 document.getElementById("signupForm").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -18,12 +51,15 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
     email: document.getElementById("signupEmail").value.trim(),
     password: document.getElementById("signupPassword").value,
   };
-  const response = await fetch(`${window.G77_API_BASE}/api/auth/signup`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-  const data = await response.json();
-  if (!response.ok) return show(error, data.message);
-  localStorage.setItem("g77_token", data.token);
-  localStorage.setItem("g77_user", JSON.stringify(data.user));
-  show(success, `Account created as ${data.user.role}.`);
+  try {
+    const { response, data } = await postJson("/api/auth/signup", payload);
+    if (!response.ok) return show(error, data.message);
+    saveSession(data);
+    showActiveSession(data);
+    show(success, `Account created as ${data.user.role}.`);
+  } catch {
+    show(error, "Could not reach the server. Please try again.");
+  }
 });
 
 document.getElementById("loginForm").addEventListener("submit", async (event) => {
@@ -34,12 +70,29 @@ document.getElementById("loginForm").addEventListener("submit", async (event) =>
     email: document.getElementById("loginEmail").value.trim(),
     password: document.getElementById("loginPassword").value,
   };
-  const response = await fetch(`${window.G77_API_BASE}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-  const data = await response.json();
-  if (!response.ok) return show(error, data.message);
-  localStorage.setItem("g77_token", data.token);
-  localStorage.setItem("g77_user", JSON.stringify(data.user));
-  if (data.user.role === "organizer") location.href = "/pages/organizer.html";
-  else if (data.user.role === "staff") location.href = "/pages/checkin.html";
-  else location.href = "/pages/my-tickets.html";
+  try {
+    const { response, data } = await postJson("/api/auth/login", payload);
+    if (!response.ok) return show(error, data.message);
+    saveSession(data);
+    location.href = dashboardForRole(data.user.role).href;
+  } catch {
+    show(error, "Could not reach the server. Please try again.");
+  }
+});
+
+document.getElementById("passwordResetRequestForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("passwordResetRequestError");
+  const success = document.getElementById("passwordResetRequestSuccess");
+  hide(error);
+  hide(success);
+  try {
+    const { response, data } = await postJson("/api/auth/password-reset", {
+      email: document.getElementById("resetEmail").value.trim(),
+    });
+    if (!response.ok) return show(error, data.message);
+    show(success, data.message);
+  } catch {
+    show(error, "Could not reach the server. Please try again.");
+  }
 });

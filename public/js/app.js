@@ -1,3 +1,5 @@
+import { clearSession, dashboardForRole, syncSession } from "./session.js";
+
 const grid = document.getElementById("eventsGrid");
 const count = document.getElementById("count");
 const empty = document.getElementById("emptyMsg");
@@ -5,6 +7,35 @@ const search = document.getElementById("search");
 const city = document.getElementById("city");
 const maxPrice = document.getElementById("maxPrice");
 const sort = document.getElementById("sort");
+const headerActions = document.getElementById("headerActions");
+
+async function renderHeaderSession() {
+  if (!headerActions) return;
+  const session = await syncSession();
+  if (!session) return;
+  const dest = dashboardForRole(session.user.role);
+  const dashboardLink = document.createElement("a");
+  dashboardLink.className = "btn btn-outline";
+  dashboardLink.href = dest.href;
+  dashboardLink.textContent = dest.label;
+
+  const accountLink = document.createElement("a");
+  accountLink.className = "btn btn-outline";
+  accountLink.href = "/pages/account.html";
+  accountLink.textContent = "Account";
+
+  const logoutBtn = document.createElement("button");
+  logoutBtn.className = "btn btn-gold";
+  logoutBtn.type = "button";
+  logoutBtn.textContent = "Logout";
+  logoutBtn.addEventListener("click", () => {
+    clearSession();
+    location.reload();
+  });
+
+  headerActions.replaceChildren(dashboardLink, accountLink, logoutBtn);
+}
+renderHeaderSession();
 
 function formatPrice(kobo) {
   return kobo ? `From ₦${(kobo / 100).toLocaleString("en-NG")}` : "Free entry";

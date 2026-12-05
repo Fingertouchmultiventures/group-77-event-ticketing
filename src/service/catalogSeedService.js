@@ -1,7 +1,61 @@
 import { initDb, db } from "../lib/db.js";
 import { eventsData } from "../../data/events.js";
 import { getEventTierPriceKobo, ticketTiers } from "../../data/ticketTiers.js";
+import { newId } from "../domain/ids.js";
 import { hashPassword } from "../lib/auth.js";
+import { claimCatalogOwnershipIfUnset } from "./roleService.js";
+
+function getSeedAccounts() {
+  const accounts = new Map();
+  if (process.env.NODE_ENV !== "production") {
+    accounts.set("organizer@g77.local", {
+      id: "organizer-77",
+      name: "Ademola Kehinde Matthew",
+      email: "organizer@g77.local",
+      password: "Password123",
+      role: "organizer",
+    });
+    accounts.set("staff@g77.local", {
+      id: "staff-77",
+      name: "Demo Staff",
+      email: "staff@g77.local",
+      password: "Password123",
+      role: "staff",
+    });
+  }
+
+  const configuredSpecs = [
+    {
+      role: "organizer",
+      emailEnv: "ORGANIZER_EMAIL",
+      passwordEnv: "ORGANIZER_PASSWORD",
+      nameEnv: "ORGANIZER_NAME",
+      defaultName: "Ademola Kehinde Matthew",
+    },
+    {
+      role: "staff",
+      emailEnv: "STAFF_EMAIL",
+      passwordEnv: "STAFF_PASSWORD",
+      nameEnv: "STAFF_NAME",
+      defaultName: "Event Staff",
+    },
+  ];
+
+  for (const spec of configuredSpecs) {
+    const email = process.env[spec.emailEnv]?.trim().toLowerCase();
+    const password = process.env[spec.passwordEnv];
+    if (!email || !password || password.length < 8 || !email.includes("@")) continue;
+    accounts.set(email, {
+      id: newId(),
+      name: process.env[spec.nameEnv]?.trim() || spec.defaultName,
+      email,
+      password,
+      role: spec.role,
+    });
+  }
+
+  return [...accounts.values()];
+}
 
 export function seedCatalog() {
   initDb();
@@ -19,10 +73,7 @@ export function seedCatalog() {
     }
   }
 
-  const demoUsers = process.env.NODE_ENV === "production" ? [] : [
-    { id: "organizer-77", name: "Ademola Kehinde Matthew", email: "organizer@g77.local", role: "organizer" },
-    { id: "staff-77", name: "Demo Staff", email: "staff@g77.local", role: "staff" },
-  ];
+  const seedAccounts = getSeedAccounts();
 
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -78,11 +129,15 @@ export function seedCatalog() {
       }
     }
 
-    for (const user of demoUsers) {
+    for (const user of seedAccounts) {
       db.prepare(`INSERT INTO users (id, name, email, password_hash, role) VALUES (?,?,?,?,?)
         ON CONFLICT(email) DO UPDATE SET name=excluded.name, role=excluded.role`).run(
-          user.id, user.name, user.email, hashPassword("Password123"), user.role,
-      );
+          user.id, user.name, user.email, hashPassword(user.password), user.role,
+        );
+      if (user.role === "organizer" && user.id !== "organizer-77") {
+        const stored = db.prepare(`SELECT id FROM users WHERE email=?`).get(user.email);
+        if (stored) claimCatalogOwnershipIfUnset(stored.id);
+      }
     }
     db.exec("COMMIT");
   } catch (error) {

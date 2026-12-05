@@ -1,4 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Organizer — Group 77</title><link rel="stylesheet" href="/css/style.css"></head>
-<body><header class="header"><span id="who">Organizer</span><button id="logoutBtn" class="btn btn-gold">Logout</button></header><main class="section"><h2>Organizer bookings</h2><button id="loadBtn" class="btn btn-gold">Load bookings</button><button id="exportBtn" class="btn btn-outline">Export CSV</button><div id="bookingsList" style="margin-top:16px"></div></main><script src="/js/config.js"></script><script type="module" src="/js/organizer.js"></script></body></html>
+<body>
+<header class="header">
+  <span id="who" class="logo">Organizer</span>
+  <div class="header-actions">
+    <a class="btn btn-outline" href="/">Events</a>
+    <a class="btn btn-outline" href="/pages/account.html">Account</a>
+    <button id="logoutBtn" class="btn btn-gold" type="button">Logout</button>
+  </div>
+</header>
+<main class="section">
+  <h2>Organizer bookings</h2>
+  <div class="header-actions">
+    <button id="loadBtn" class="btn btn-gold" type="button">Load bookings</button>
+    <button id="exportBtn" class="btn btn-outline" type="button">Export CSV</button>
+  </div>
+  <div id="bookingsList" style="margin-top:16px"></div>
+
+  <section class="auth-card" style="margin-top:28px;max-width:680px">
+    <h2>Team roles</h2>
+    <p class="muted">Promote an existing account to <strong>staff</strong> (for QR check-in) or <strong>organizer</strong>.</p>
+    <p id="roleError" class="error" hidden></p>
+    <p id="roleSuccess" class="success" hidden></p>
+    <form id="roleForm">
+      <label>Account email<input id="roleEmail" type="email" placeholder="user@example.com" required></label>
+      <label>Role
+        <select id="roleSelect">
+          <option value="staff">Staff (QR check-in)</option>
+          <option value="organizer">Organizer</option>
+          <option value="attendee">Attendee</option>
+        </select>
+      </label>
+      <button class="btn btn-gold" type="submit">Update role</button>
+    </form>
+    <div id="usersList" style="margin-top:16px"></div>
+  </section>
+</main>
+<script src="/js/config.js"></script>
+<script type="module" src="/js/organizer.js"></script>
+</body></html>

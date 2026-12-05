@@ -63,15 +63,17 @@ As a visitor, I want to sign up with a valid account so that I can make bookings
 
 **Given** the visitor has opened the sign-up page
 
-**When** valid name, email, password, and role values are submitted
+**When** a valid name, email, and password are submitted
 
 **Then** the account is created and the visitor receives an authenticated session
+with the attendee role
 
 **Done when**
 - Required fields are validated.
 - Passwords must contain at least eight characters.
 - Duplicate email addresses are rejected.
 - Passwords are stored only as secure hashes.
+- Organizer and staff roles must be assigned by an operator after signup.
 
 ### US-04: Reserve a ticket
 
@@ -271,6 +273,27 @@ ephemeral and for demonstration only.
 
 The first account promoted to `organizer` becomes the owner of the seeded
 catalog events. This ownership is retained when the catalog is seeded again.
+For local development only, `npm run seed` creates `organizer@g77.local` and
+`staff@g77.local` with the password `Password123`. Production seeding does not
+create these demo accounts. For hosted deployments such as Render, set
+`ORGANIZER_EMAIL` and `ORGANIZER_PASSWORD` (and optionally `STAFF_EMAIL` and
+`STAFF_PASSWORD`) in environment variables so startup seeding provisions your
+organizer and staff accounts; signed-in organizers can also assign `staff` or
+`organizer` roles to existing accounts from the Organizer dashboard.
+
+### Passwords and account recovery
+
+- Signup passwords are never displayed or stored in plaintext. Use **Show** on
+  the password field to check what you typed before submitting.
+- Signed-in users can change their password from the **Account** link by
+  entering their current password and a new password.
+- Forgotten-password links are one-time and expire after one hour. Configure
+  `APP_BASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`,
+  `SMTP_PASSWORD`, and `SMTP_FROM` in the deployment environment before users
+  request a reset. Keep SMTP credentials in Render environment variables, not
+  in source control. Set `APP_BASE_URL` to the public frontend origin.
+- Reset requests are rate-limited per account. The same confirmation is shown
+  whether or not an email address belongs to an account.
 
 ## Live deployments
 

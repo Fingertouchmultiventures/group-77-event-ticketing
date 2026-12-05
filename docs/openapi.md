@@ -12,6 +12,10 @@
 | GET | `/api/events/:id` | View event details and event-specific ticket prices |
 | POST | `/api/auth/signup` | Create account |
 | POST | `/api/auth/login` | Create signed session |
+| POST | `/api/auth/password-reset` | Request a one-time email reset link |
+| POST | `/api/auth/password-reset/confirm` | Set a password using a reset token |
+| GET | `/api/auth/me` | Return current user profile and refreshed session token |
+| POST | `/api/auth/password-change` | Change password for the authenticated account |
 
 ## Authenticated attendee endpoints
 
@@ -30,6 +34,8 @@
 |---|---|---|
 | POST | `/api/checkin/scan` | Check in a valid paid ticket |
 | GET | `/api/organizer/bookings` | View organizer-owned bookings |
+| GET | `/api/organizer/users` | List user accounts and roles (organizer only) |
+| POST | `/api/organizer/roles` | Assign attendee, staff, or organizer role by email (organizer only) |
 
 Authenticated requests use `Authorization: Bearer <token>`.
 

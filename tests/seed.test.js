@@ -109,3 +109,42 @@ test("production seed does not create development organizer or staff accounts", 
     fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 });
+
+test("production seed provisions configured organizer and staff accounts", () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "g77-production-accounts-"));
+  const dbPath = path.join(tempDir, "production-accounts.db");
+  try {
+    const result = spawnSync(process.execPath, ["scripts/seed.js"], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        DB_PATH: dbPath,
+        NODE_ENV: "production",
+        TOKEN_SECRET: "production-test-token-secret",
+        PASSWORD_PEPPER: "production-test-password-pepper",
+        ORGANIZER_EMAIL: "owner@example.test",
+        ORGANIZER_PASSWORD: "OwnerPassword123",
+        STAFF_EMAIL: "gate@example.test",
+        STAFF_PASSWORD: "StaffPassword123",
+      },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+
+    const seededDb = new DatabaseSync(dbPath);
+    const owner = seededDb.prepare(`SELECT id,role FROM users WHERE email=?`).get("owner@example.test");
+    const staff = seededDb.prepare(`SELECT role FROM users WHERE email=?`).get("gate@example.test");
+    const catalogOwner = seededDb.prepare(`SELECT value FROM catalog_settings WHERE key='owner_id'`).get();
+    const demoUsers = seededDb.prepare(
+      `SELECT COUNT(*) AS count FROM users WHERE email IN ('organizer@g77.local','staff@g77.local')`,
+    ).get().count;
+    seededDb.close();
+
+    assert.equal(owner.role, "organizer");
+    assert.equal(staff.role, "staff");
+    assert.equal(catalogOwner.value, owner.id);
+    assert.equal(demoUsers, 0);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  }
+});
