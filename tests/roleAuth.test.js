@@ -30,8 +30,12 @@ test("signup cannot self-select a privileged role", async () => {
 
   const login = auth.login({ email: "attendee@example.com", password: "password123" });
   assert.equal(login.user.role, "attendee");
+  assert.throws(() => auth.changePassword(login.user.id, "incorrect", "newpassword"),
+    (error) => error.code === "VALIDATION_ERROR");
+  auth.changePassword(login.user.id, "password123", "newpassword");
+  assert.equal(auth.login({ email: "attendee@example.com", password: "newpassword" }).user.id, login.user.id);
   assert.throws(() => auth.login({ email: "missing@example.com", password: "password123" }),
-    (error) => error.code === "UNAUTHORIZED");
+    (error) => error.code === "INVALID_CREDENTIALS");
 
   db.close();
   fs.rmSync(tempDir, { recursive: true, force: true });

@@ -1,4 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Organizer — Group 77</title><link rel="stylesheet" href="/css/style.css"></head>
-<body><header class="header"><span id="who">Organizer</span><button id="logoutBtn" class="btn btn-gold">Logout</button></header><main class="section"><h2>Organizer bookings</h2><button id="loadBtn" class="btn btn-gold">Load bookings</button><button id="exportBtn" class="btn btn-outline">Export CSV</button><div id="bookingsList" style="margin-top:16px"></div></main><script src="/js/config.js"></script><script type="module" src="/js/organizer.js"></script></body></html>
+<body>
+<header class="header">
+  <span id="who" class="logo">Organizer</span>
+  <div class="header-actions">
+    <a class="btn btn-outline" href="/">Events</a>
+    <a class="btn btn-outline" href="/pages/account.html">Account</a>
+    <button id="logoutBtn" class="btn btn-gold" type="button">Logout</button>
+  </div>
+</header>
+<main class="section">
+  <h2>Organizer bookings</h2>
+  <div class="header-actions">
+    <button id="loadBtn" class="btn btn-gold" type="button">Load bookings</button>
+    <button id="exportBtn" class="btn btn-outline" type="button">Export CSV</button>
+  </div>
+  <div id="bookingsList" style="margin-top:16px"></div>
+
+  <div class="auth-grid" style="margin-top:28px">
+    <section class="auth-card">
+      <h2>Create team or user account</h2>
+      <p class="muted">Create a staff, organizer, or attendee account directly.</p>
+      <p id="createUserError" class="error" hidden></p>
+      <p id="createUserSuccess" class="success" hidden></p>
+      <form id="createUserForm">
+        <label>Name<input id="createUserName" required></label>
+        <label>Email<input id="createUserEmail" type="email" required></label>
+        <label>Password<div class="password-field"><input id="createUserPassword" type="password" minlength="8" required><button class="btn btn-outline password-toggle" type="button" data-password-toggle="createUserPassword" aria-label="Show password" aria-pressed="false">Show</button></div></label>
+        <label>Role
+          <select id="createUserRole">
+            <option value="staff">Staff (QR check-in)</option>
+            <option value="organizer">Organizer</option>
+            <option value="attendee">Attendee</option>
+          </select>
+        </label>
+        <button class="btn btn-gold" type="submit">Create account</button>
+      </form>
+    </section>
+
+    <section class="auth-card">
+      <h2>Assign role by email</h2>
+      <p class="muted">Update an existing user’s role to <strong>staff</strong>, <strong>organizer</strong>, or <strong>attendee</strong>.</p>
+      <p id="roleError" class="error" hidden></p>
+      <p id="roleSuccess" class="success" hidden></p>
+      <form id="roleForm">
+        <label>Account email<input id="roleEmail" type="email" placeholder="user@example.com" required></label>
+        <label>Role
+          <select id="roleSelect">
+            <option value="staff">Staff (QR check-in)</option>
+            <option value="organizer">Organizer</option>
+            <option value="attendee">Attendee</option>
+          </select>
+        </label>
+        <button class="btn btn-gold" type="submit">Update role</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="auth-card" style="margin-top:24px">
+    <div class="session-banner" style="margin-bottom:10px">
+      <div>
+        <h2 style="margin:0">Users data</h2>
+        <p class="muted" style="margin:4px 0 0">Stored in SQLite (<code>DB_PATH</code>, default <code>./data/group77.db</code>). Render free tier uses ephemeral storage that resets on redeploy.</p>
+      </div>
+      <button id="refreshUsersBtn" class="btn btn-outline" type="button">Refresh users</button>
+    </div>
+    <p id="usersActionError" class="error" hidden></p>
+    <p id="usersActionSuccess" class="success" hidden></p>
+    <div id="usersList"></div>
+  </section>
+</main>
+<script src="/js/config.js"></script>
+<script type="module" src="/js/password-visibility.js"></script>
+<script type="module" src="/js/organizer.js"></script>
+</body></html>

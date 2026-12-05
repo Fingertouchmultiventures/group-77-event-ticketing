@@ -6,12 +6,17 @@ import { handleEvents } from "./routes/eventsRoutes.js";
 import { handleAuth } from "./routes/authRoutes.js";
 import { handleBookings } from "./routes/bookingsRoutes.js";
 import { handleMisc } from "./routes/miscRoutes.js";
-import { expireOffers, offerNext } from "./service/waitlistService.js";
+import { expireOffers } from "./service/waitlistService.js";
+import { expirePendingBookings } from "./service/bookingExpiryService.js";
+import { seedCatalog, syncConfiguredAccounts } from "./service/catalogSeedService.js";
 import { ticketTiers } from "../data/ticketTiers.js";
 import { eventsData } from "../data/events.js";
 import { config } from "../data/config.js";
 
 initDb();
+const hasPublishedEvents = db.prepare(`SELECT 1 FROM events WHERE status='published' LIMIT 1`).get();
+if (!hasPublishedEvents) seedCatalog();
+syncConfiguredAccounts();
 const PORT = process.env.PORT || 3000;
 const publicDir = path.join(process.cwd(), "public");
 const mime = {
@@ -19,15 +24,11 @@ const mime = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".json": "application/json",
+  ".png": "image/png",
 };
 
 setInterval(() => {
-  const expired = db.prepare(`SELECT * FROM bookings WHERE status='pending' AND expires_at < ?`).all(Date.now());
-  for (const booking of expired) {
-    db.prepare(`UPDATE bookings SET status='expired' WHERE id=?`).run(booking.id);
-    db.prepare(`UPDATE ticket_tiers SET sold = sold - ? WHERE id=?`).run(booking.qty, booking.tier_id);
-    offerNext(booking.tier_id);
-  }
+  expirePendingBookings();
   expireOffers();
 }, 60000);
 
@@ -39,7 +40,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'");
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     return res.end();
@@ -65,7 +66,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ ok: true, group: "Group 77", members: ["Ademola Kehinde", "Spectre"] }));
+    return res.end(JSON.stringify({ ok: true, group: "Group 77", members: ["Ademola Kehinde Matthew", "Adesanmi Dorcas Taiwo"] }));
   }
   if (url.pathname === "/api/tiers") {
     res.writeHead(200, { "Content-Type": "application/json" });

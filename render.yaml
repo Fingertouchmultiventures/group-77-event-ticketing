@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install
-    startCommand: npm start
+    startCommand: npm run seed && npm start
     envVars:
       - key: NODE_VERSION
         value: 24.21.0
@@ -16,3 +16,29 @@ services:
         generateValue: true
       - key: QR_SECRET
         generateValue: true
+      - key: APP_BASE_URL
+        value: https://group-77-event-ticketing.onrender.com
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: ORGANIZER_EMAIL
+        sync: false
+      - key: ORGANIZER_PASSWORD
+        sync: false
+      - key: ORGANIZER_NAME
+        sync: false
+      - key: STAFF_EMAIL
+        sync: false
+      - key: STAFF_PASSWORD
+        sync: false
+      - key: STAFF_NAME
+        sync: false

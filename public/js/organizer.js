@@ -1,27 +1,222 @@
-const user = JSON.parse(localStorage.getItem("g77_user") || "null");
-const token = localStorage.getItem("g77_token");
-if (!user || user.role !== "organizer") location.href = "/pages/auth.html";
+import { clearSession, syncSession } from "./session.js";
+
+const session = await syncSession();
+if (!session || session.user.role !== "organizer") location.replace("/pages/auth.html");
+const { user, token } = session;
+
 document.getElementById("who").textContent = `${user.name} • Organizer`;
 document.getElementById("logoutBtn").addEventListener("click", () => {
-  localStorage.removeItem("g77_token");
-  localStorage.removeItem("g77_user");
+  clearSession();
   location.href = "/";
 });
+
 let bookings = [];
 document.getElementById("loadBtn").addEventListener("click", async () => {
-  const response = await fetch(`${window.G77_API_BASE}/api/organizer/bookings`, { headers: { Authorization: `Bearer ${token}` } });
+  const response = await fetch(`${window.G77_API_BASE}/api/organizer/bookings`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   bookings = response.ok ? await response.json() : [];
   const box = document.getElementById("bookingsList");
-  box.innerHTML = bookings.length
-    ? bookings.map((booking) => `<div style="background:#fff;padding:12px;border-radius:10px;margin-bottom:8px"><strong>${booking.title}</strong> — ${booking.tier_name} • Qty ${booking.qty} • ${booking.status} • Ref ${booking.ref}</div>`).join("")
-    : "<p class='muted'>No bookings yet.</p>";
+  box.innerHTML = "";
+  if (!bookings.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No bookings yet.";
+    box.appendChild(empty);
+    return;
+  }
+  for (const booking of bookings) {
+    const row = document.createElement("div");
+    row.className = "user-row";
+    const title = document.createElement("strong");
+    title.textContent = booking.title;
+    const details = document.createElement("span");
+    details.className = "muted";
+    details.textContent = `${booking.tier_name} • Qty ${booking.qty} • ${booking.status} • Ref ${booking.ref}`;
+    row.append(title, details);
+    box.appendChild(row);
+  }
 });
+
+function escapeCsv(value) {
+  const text = String(value ?? "");
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 document.getElementById("exportBtn").addEventListener("click", () => {
   if (!bookings.length) return alert("Load bookings first.");
-  const rows = bookings.map((booking) => `${booking.ref},${booking.title},${booking.tier_name},${booking.qty},${booking.status}`).join("\n");
+  const rows = bookings.map((booking) => [
+    booking.ref,
+    booking.title,
+    booking.tier_name,
+    booking.qty,
+    booking.status,
+  ].map(escapeCsv).join(",")).join("\n");
   const blob = new Blob([`ref,title,tier,qty,status\n${rows}`], { type: "text/csv" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = "group77-bookings.csv";
   link.click();
 });
+
+function showMessage(element, message) {
+  element.textContent = message;
+  element.hidden = false;
+}
+
+function hideMessage(element) {
+  element.hidden = true;
+  element.textContent = "";
+}
+
+async function loadUsers() {
+  const list = document.getElementById("usersList");
+  const actionError = document.getElementById("usersActionError");
+  const actionSuccess = document.getElementById("usersActionSuccess");
+  try {
+    const response = await fetch(`${window.G77_API_BASE}/api/organizer/users`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) return;
+    const users = await response.json();
+    list.innerHTML = "";
+    if (!users.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No users found.";
+      list.appendChild(empty);
+      return;
+    }
+    for (const account of users) {
+      const row = document.createElement("div");
+      row.className = "user-row";
+      row.style.flexWrap = "wrap";
+
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = account.name || "Unnamed";
+      const meta = document.createElement("div");
+      meta.className = "muted";
+      meta.textContent = `${account.email} • ${account.booking_count ?? 0} booking(s) • ID: ${account.id}`;
+      info.append(name, meta);
+
+      const controls = document.createElement("div");
+      controls.className = "header-actions";
+
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", `Role for ${account.email}`);
+      select.style.width = "auto";
+      select.style.minHeight = "38px";
+      for (const roleOption of ["attendee", "staff", "organizer"]) {
+        const opt = document.createElement("option");
+        opt.value = roleOption;
+        opt.textContent = roleOption;
+        opt.selected = account.role === roleOption;
+        select.appendChild(opt);
+      }
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "btn btn-outline";
+      saveBtn.textContent = "Save role";
+      saveBtn.addEventListener("click", async () => {
+        hideMessage(actionError);
+        hideMessage(actionSuccess);
+        const res = await fetch(`${window.G77_API_BASE}/api/organizer/roles`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ email: account.email, role: select.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) return showMessage(actionError, data.message);
+        showMessage(actionSuccess, `Updated ${data.user.email} to ${data.user.role}.`);
+        loadUsers();
+      });
+
+      controls.append(select, saveBtn);
+
+      if (account.id !== user.id) {
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn btn-outline";
+        deleteBtn.style.color = "#a43126";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", async () => {
+          if (!confirm(`Delete user ${account.email}? This will also remove their bookings.`)) return;
+          hideMessage(actionError);
+          hideMessage(actionSuccess);
+          const res = await fetch(`${window.G77_API_BASE}/api/organizer/users/${encodeURIComponent(account.id)}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await res.json();
+          if (!res.ok) return showMessage(actionError, data.message);
+          showMessage(actionSuccess, `Deleted user ${data.email}.`);
+          loadUsers();
+        });
+        controls.appendChild(deleteBtn);
+      }
+
+      row.append(info, controls);
+      list.appendChild(row);
+    }
+  } catch {
+    list.textContent = "";
+  }
+}
+
+document.getElementById("refreshUsersBtn").addEventListener("click", loadUsers);
+
+document.getElementById("createUserForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("createUserError");
+  const success = document.getElementById("createUserSuccess");
+  hideMessage(error);
+  hideMessage(success);
+  try {
+    const response = await fetch(`${window.G77_API_BASE}/api/organizer/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        name: document.getElementById("createUserName").value.trim(),
+        email: document.getElementById("createUserEmail").value.trim(),
+        password: document.getElementById("createUserPassword").value,
+        role: document.getElementById("createUserRole").value,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) return showMessage(error, data.message);
+    document.getElementById("createUserForm").reset();
+    showMessage(success, `Created ${data.user.email} as ${data.user.role}.`);
+    loadUsers();
+  } catch {
+    showMessage(error, "Could not reach the server. Please try again.");
+  }
+});
+
+document.getElementById("roleForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("roleError");
+  const success = document.getElementById("roleSuccess");
+  hideMessage(error);
+  hideMessage(success);
+  try {
+    const response = await fetch(`${window.G77_API_BASE}/api/organizer/roles`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        email: document.getElementById("roleEmail").value.trim(),
+        role: document.getElementById("roleSelect").value,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) return showMessage(error, data.message);
+    document.getElementById("roleForm").reset();
+    showMessage(success, `Updated ${data.user.email} to ${data.user.role}.`);
+    loadUsers();
+  } catch {
+    showMessage(error, "Could not reach the server. Please try again.");
+  }
+});
+
+loadUsers();

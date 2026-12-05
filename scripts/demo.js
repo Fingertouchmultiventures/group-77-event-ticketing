@@ -10,10 +10,10 @@ try {
   console.log("Bayo tries last seat when sold out:", error.code);
 }
 const queue = createQueue();
-joinQueue(queue, "ade");
+joinQueue(queue, "ada");
 joinQueue(queue, "bayo");
 console.log("Next to offer:", nextToOffer(queue).userId);
-console.log("Offer to ade:", offerTo(queue, "ade").status);
+console.log("Offer to ada:", offerTo(queue, "ada").status);
 console.log("Refund if 10 days away:", refundFor(500000, 10));
 console.log("Refund if 2 days away:", refundFor(500000, 2));
 console.log("Tiers loaded:", ticketTiers.length);

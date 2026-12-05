@@ -16,8 +16,8 @@ project for Nigerian events. It uses mock payments and does not move real money.
 
 ## Team
 
-- Ademola Kehinde - Group Leader, coordination, documentation, and backend (fingertouchmultiverse)
-- Spectre - frontend and backend
+- Ademola Kehinde Matthew - Group Leader, coordination, documentation, and backend (fingertouchmultiverse)
+- Adesanmi Dorcas Taiwo - frontend and backend (spectredev25-star)
 
 ## User Stories
 
@@ -47,11 +47,14 @@ can choose a suitable ticket.
 
 **When** the attendee opens the event
 
-**Then** the tier name, price, capacity, and seats left are displayed
+**Then** the tier name, event-specific price, availability, and table size are displayed
 
 **Done when**
-- Tier details are accurate.
-- Seats left excludes already sold tickets.
+- Tier prices reflect the event's starting price and the selected ticket type.
+- Table totals do not exceed the per-person price multiplied by table size.
+- Remaining inventory distinguishes ticket seats from table packages.
+- General is the early-entry price; Regular is 25% above that event's base.
+- VIP, Emerald, and Sapphire are table packages for 8, 10, and 12 guests.
 - Sold-out tiers are clearly marked.
 
 ### US-03: Create an account
@@ -60,15 +63,17 @@ As a visitor, I want to sign up with a valid account so that I can make bookings
 
 **Given** the visitor has opened the sign-up page
 
-**When** valid name, email, password, and role values are submitted
+**When** a valid name, email, and password are submitted
 
 **Then** the account is created and the visitor receives an authenticated session
+with the attendee role
 
 **Done when**
 - Required fields are validated.
 - Passwords must contain at least eight characters.
 - Duplicate email addresses are rejected.
 - Passwords are stored only as secure hashes.
+- Organizer and staff roles must be assigned by an operator after signup.
 
 ### US-04: Reserve a ticket
 
@@ -226,13 +231,21 @@ As an organizer, I want to view bookings for my events so that I can monitor sal
 - [x] Static event discovery and role pages are implemented.
 - [x] Focused domain and utility tests are implemented.
 - [x] Overselling, authentication, role, API, and duplicate QR tests are implemented.
+- [x] Pending-booking expiry releases inventory and advances the waitlist.
+- [x] Cancellation and waitlist-offer lifecycle are covered by database tests.
+- [x] An operator CLI can assign roles to existing accounts.
 - [x] GitHub Actions CI runs `npm test`.
-- [ ] Final browser end-to-end testing and screenshots remain to be recorded by the team.
-- [ ] Live Render and Vercel URLs remain to be verified and recorded.
+- [x] Browser walkthrough recorded for attendee checkout, organizer bookings,
+  and staff check-in; include the separately delivered WebM in the submission.
+- [x] Course submission folder link was provided privately to the project
+  owner; it is intentionally omitted from this public repository.
+- [ ] Durable production storage is required before real booking data is used.
 
 ## Capstone Documentation
 
-- [Nine-class build guide](build.md)
+- [Complete project documentation (Microsoft Word)](docs/Group-77-Event-Ticketing-Project-Documentation-Final.docx)
+- [Complete project documentation](docs/project-documentation.md)
+- [Nine-class build guide](docs/builds/build.md)
 - [Nine build milestones](docs/milestones.md)
 - [User stories and acceptance criteria](docs/user-stories.md)
 - [AI and build log](docs/ai-log.md)
@@ -248,7 +261,47 @@ npm run seed
 npm start
 ```
 
+To assign an existing account a role, run:
+
+```bash
+npm run provision-role -- attendee@example.com organizer
+```
+
+Valid roles are `attendee`, `organizer`, and `staff`. This requires access to
+the database used by the running service; the hosted SQLite deployment is
+ephemeral and for demonstration only.
+
+The first account promoted to `organizer` becomes the owner of the seeded
+catalog events. This ownership is retained when the catalog is seeded again.
+For local development only, `npm run seed` creates `organizer@g77.local` and
+`staff@g77.local` with the password `Password123`. Production seeding does not
+create these demo accounts. For hosted deployments such as Render, set
+`ORGANIZER_EMAIL` and `ORGANIZER_PASSWORD` (and optionally `STAFF_EMAIL` and
+`STAFF_PASSWORD`) in environment variables so startup seeding provisions your
+organizer and staff accounts; signed-in organizers can also create accounts,
+view user data, update roles, and delete non-owner users from the Organizer
+dashboard.
+
+### Passwords and account recovery
+
+- Signup passwords are never displayed or stored in plaintext. Use **Show** on
+  the password field to check what you typed before submitting.
+- Signed-in users can change their password from the **Account** link by
+  entering their current password and a new password.
+- Forgotten-password links are one-time and expire after one hour. Configure
+  `APP_BASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`,
+  `SMTP_PASSWORD`, and `SMTP_FROM` in the deployment environment before users
+  request a reset. Keep SMTP credentials in Render environment variables, not
+  in source control. Set `APP_BASE_URL` to the public frontend origin.
+- Reset requests are rate-limited per account. The same confirmation is shown
+  whether or not an email address belongs to an account.
+
 ## Live deployments
 
 - Vercel frontend: https://public-psi-flame-95.vercel.app
 - Render backend: https://group-77-event-ticketing.onrender.com
+
+The Render service seeds the event catalog on startup before serving requests.
+
+The application uses mock payments and ephemeral SQLite on the free Render
+service. Do not use it to process real payments or store real booking data.
