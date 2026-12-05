@@ -2,7 +2,7 @@
 
 This file records significant prompts, responses, changes, and review work for
 the project. The project author reports that application code was handwritten,
-with VS Code Copilot used for suggestions, explanations, and debugging.
+with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
 
 ## Development method
 
@@ -54,7 +54,7 @@ with VS Code Copilot used for suggestions, explanations, and debugging.
 
 - **Asked:** Review the project against the nine-class course brief and prepare a
   build guide.
-- **Received:** A nine-class working guide was added at `build.md`, with
+- **Received:** A nine-class working guide was added at `docs/builds/build.md`, with
   Given/When/Then checks, completion criteria, and a snapshot of verified gaps.
 - **Verified:** `npm test` reports 13 passing tests and 2 failing tier tests.
   The tier tests expect eleven tiers; the current tier data contains eight.
@@ -89,3 +89,44 @@ with VS Code Copilot used for suggestions, explanations, and debugging.
 - **Event and seed review:** event IDs and ticket-tier references are checked
   for consistency. The seed validates source data, migrates renamed demo
   events, and archives obsolete tiers rather than deleting ticket history.
+
+## Review entry - 4 December 2026
+
+- **Requested:** Check the edited project against the complete capstone, correct
+  inconsistencies, and prepare concise project documentation.
+- **Changed:** `npm start` starts the server without rerunning the seed.
+  Render's build command seeds the catalog, and production seeding excludes
+  development organizer and staff accounts. Local `start` and `seed` scripts
+  load `.env`; `.gitignore` keeps local environment files out of version
+  control while retaining `.env.example`.
+- **Verified:** `npm test` reports 24 passing tests; `npm run demo`,
+  `npm run benchmark`, and `git diff --check` pass.
+- **Follow-up changes:** Pending bookings now expire transactionally, release
+  inventory once, and advance the waitlist. Waitlist offer acceptance and
+  expiration use transactions. Checkout now loads its API configuration.
+- **Operator tooling:** Added `npm run provision-role -- <email> <role>` to
+  update the role of an existing account; it does not create accounts or allow
+  public self-assignment.
+- **Verified:** The complete suite now reports 27 passing tests, including
+  database-backed expiry, cancellation, waitlist offer/payment, expired-offer
+  advancement, and role-provisioning coverage. `npm run demo` and
+  `npm run benchmark` also pass.
+- **Verified:** The hosted Render health endpoint and Vercel frontend both
+  returned HTTP 200. This confirms availability, not durable production
+  storage; Render's free SQLite storage remains demonstration-only.
+- **Recorded:** A 38-second browser walkthrough demonstrates account creation,
+  event discovery, mock checkout, organizer bookings, and staff QR check-in.
+  The WebM and its Playwright script are delivered separately for submission.
+- **Documentation:** Updated the complete project guide and generated a
+  refreshed Microsoft Word document from it. The team supplied the course
+  submission folder link privately; it is intentionally omitted from public
+  repository documentation.
+- **Deployment follow-up:** The live Render health route returned HTTP 200,
+  but `/api/events` returned an empty list while `/api/events-data` contained
+  the catalog. Updated Render to run the idempotent production seed at service
+  startup, then verified locally in production mode that the API returns six
+  published events and creates no demo accounts. The hosted result will be
+  rechecked after Render redeploys.
+- **Startup safeguard:** The server now seeds its catalog if the database has
+  no published events, even when Render's dashboard overrides `render.yaml`.
+  The API test confirms a fresh server returns six published events.

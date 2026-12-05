@@ -47,16 +47,16 @@ quantity so that I can confirm the right ticket before booking.
 - The frontend is framework-free: it uses static HTML, CSS, and ES modules.
 - Event discovery, tier selection, account pages, checkout, attendee tickets,
   organizer bookings, and staff check-in screens exist.
-- Checkout currently contains browser-side mock-payment behavior and should be
-  compared with the `/api/bookings/:id/pay` API flow before end-to-end
-  completion is claimed.
+- Checkout now uses the booking and mock-payment API endpoints, and paid
+  tickets include signed QR payloads. Browser end-to-end behavior still needs
+  a recorded team demonstration.
 - The team should verify that every selected event/tier identity is passed
   correctly and that no mock data or stale tier is substituted.
 
 ## Tests or demonstration evidence
 - The static frontend is served by `src/server.js`.
-- The tier and search unit tests pass, but there is no browser end-to-end test
-  or automated narrow-viewport test in the repository.
+- The repository has unit and API tests, but no browser end-to-end test or
+  automated narrow-viewport test.
 - No repeatable Playwright or browser test evidence has been recorded yet.
 
 ## AI prompt

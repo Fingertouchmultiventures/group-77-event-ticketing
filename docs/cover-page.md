@@ -8,8 +8,8 @@
 
 | Name | Active role | GitHub |
 |---|---|---|
-| Ademola Kehinde | Group Leader; coordination, documentation, backend | fingertouchmultiverse |
-| Spectre | Frontend and backend collaboration | spectredev25-star |
+| Ademola Kehinde Matthew | Group Leader; coordination, documentation, backend | fingertouchmultiverse |
+| Adesanmi Dorcas Taiwo | Frontend and backend collaboration | spectredev25-star |
 
 **Contact:** princeademoladebayo@gmail.com
 
