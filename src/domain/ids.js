@@ -5,7 +5,7 @@ export function newId() {
 }
 
 export function newBookingRef() {
-  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ123456789";
   let out = "";
   for (let i = 0; i < 6; i++) {
     out += chars[Math.floor(Math.random() * chars.length)];
