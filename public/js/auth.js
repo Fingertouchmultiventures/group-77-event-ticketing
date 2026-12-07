@@ -40,6 +40,16 @@ syncSession().then((session) => {
   if (session) showActiveSession(session);
 });
 
+const roleSelect = document.getElementById("signupRole");
+const codeLabel = document.getElementById("signupCodeLabel");
+const codeInput = document.getElementById("signupAccessCode");
+roleSelect.addEventListener("change", () => {
+  const privileged = roleSelect.value !== "attendee";
+  codeLabel.hidden = !privileged;
+  codeInput.required = privileged;
+  if (!privileged) codeInput.value = "";
+});
+
 document.getElementById("signupForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const error = document.getElementById("signupError");
@@ -50,6 +60,8 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
     name: document.getElementById("signupName").value.trim(),
     email: document.getElementById("signupEmail").value.trim(),
     password: document.getElementById("signupPassword").value,
+    role: roleSelect.value,
+    accessCode: codeInput.value,
   };
   try {
     const { response, data } = await postJson("/api/auth/signup", payload);
@@ -57,6 +69,7 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
     saveSession(data);
     showActiveSession(data);
     show(success, `Account created as ${data.user.role}.`);
+    if (data.user.role !== "attendee") setTimeout(() => { location.href = dashboardForRole(data.user.role).href; }, 800);
   } catch {
     show(error, "Could not reach the server. Please try again.");
   }

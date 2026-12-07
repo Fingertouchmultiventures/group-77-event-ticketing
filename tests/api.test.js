@@ -92,11 +92,25 @@ test("API guards routes and serves event images", async () => {
     const signup = await fetch(`${baseUrl}/api/auth/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Test", email: "test@g77.test", password: "password123", role: "staff" }),
+      body: JSON.stringify({ name: "Test", email: "test@g77.test", password: "password123" }),
     });
     assert.equal(signup.status, 201);
     const account = await signup.json();
     assert.equal(account.user.role, "attendee");
+
+    const forgedStaff = await fetch(`${baseUrl}/api/auth/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Forger", email: "forger@g77.test", password: "password123", role: "staff", accessCode: "nope" }),
+    });
+    assert.equal(forgedStaff.status, 400);
+
+    const missingAsset = await fetch(`${baseUrl}/js/does-not-exist.js`);
+    assert.equal(missingAsset.status, 404);
+    const staticPage = await fetch(`${baseUrl}/pages/auth.html`);
+    assert.equal(staticPage.headers.get("cache-control"), "no-cache");
+    const loginAlias = await fetch(`${baseUrl}/login.html`, { redirect: "manual" });
+    assert.equal(loginAlias.status, 302);
 
     const passwordChangeUnauthorized = await fetch(`${baseUrl}/api/auth/password-change`, {
       method: "POST",

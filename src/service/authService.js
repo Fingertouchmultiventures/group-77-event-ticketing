@@ -1,22 +1,55 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { Errors } from "../domain/errors.js";
 import { newId } from "../domain/ids.js";
 import { hashPassword, checkPassword, makeToken } from "../lib/auth.js";
 import { db } from "../lib/db.js";
+import { ALLOWED_ROLES, createUserByOrganizer } from "./roleService.js";
 
+const ACCESS_CODE_ENV = { organizer: "ORGANIZER_SIGNUP_CODE", staff: "STAFF_SIGNUP_CODE" };
+// Local/dev convenience only. In production a code must be set in the environment.
+const DEV_ACCESS_CODES = { organizer: "g77-organizer", staff: "g77-staff" };
 
-export function signup({ name, email, password }) {
+function expectedAccessCode(role) {
+  const fromEnv = process.env[ACCESS_CODE_ENV[role]]?.trim();
+  if (fromEnv) return fromEnv;
+  return process.env.NODE_ENV === "production" ? "" : DEV_ACCESS_CODES[role];
+}
+
+function sameSecret(a, b) {
+  const left = createHash("sha256").update(String(a)).digest();
+  const right = createHash("sha256").update(String(b)).digest();
+  return timingSafeEqual(left, right);
+}
+
+export function signup({ name, email, password, role, accessCode }) {
   if (!name || !email || !password) throw Errors.validation("Name, email and password are required.");
   if (password.length < 8) throw Errors.validation("Password must be at least 8 characters.");
   const cleanEmail = email.trim().toLowerCase();
   if (!cleanEmail.includes("@")) throw Errors.validation("Email is not valid.");
+
+  const chosenRole = typeof role === "string" && role.trim() ? role.trim().toLowerCase() : "attendee";
+  if (!ALLOWED_ROLES.has(chosenRole)) throw Errors.validation("Role must be attendee, organizer, or staff.");
+
+  if (chosenRole !== "attendee") {
+    const expected = expectedAccessCode(chosenRole);
+    if (!expected) {
+      throw Errors.validation(`${chosenRole} sign-up is not enabled on this server. Ask an organizer to create the account.`);
+    }
+    if (!accessCode || !sameSecret(accessCode.trim(), expected)) {
+      throw Errors.validation(`Invalid ${chosenRole} access code.`);
+    }
+    const { user } = createUserByOrganizer({ name, email: cleanEmail, password, role: chosenRole });
+    return { user, token: makeToken(user) };
+  }
+
   if (db.prepare(`SELECT id FROM users WHERE email = ?`).get(cleanEmail)) {
     throw Errors.validation("This email is already in use.");
   }
   const id = newId();
-  const role = "attendee";
+  const role_ = "attendee";
   db.prepare(`INSERT INTO users (id, name, email, password_hash, role) VALUES (?,?,?,?,?)`)
-    .run(id, name.trim(), cleanEmail, hashPassword(password), role);
-  const user = { id, name: name.trim(), email: cleanEmail, role };
+    .run(id, name.trim(), cleanEmail, hashPassword(password), role_);
+  const user = { id, name: name.trim(), email: cleanEmail, role: role_ };
   return { user, token: makeToken(user) };
 }
 

@@ -1,5 +1,23 @@
 {
-  "buildCommand": "",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo no install needed",
+  "buildCommand": "echo static site, nothing to build",
   "outputDirectory": "public",
-  "cleanUrls": true
+  "cleanUrls": false,
+  "redirects": [
+    { "source": "/login", "destination": "/pages/auth.html", "permanent": false },
+    { "source": "/login.html", "destination": "/pages/auth.html", "permanent": false },
+    { "source": "/signup", "destination": "/pages/auth.html", "permanent": false },
+    { "source": "/signup.html", "destination": "/pages/auth.html", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
 }

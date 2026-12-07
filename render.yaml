@@ -30,6 +30,10 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
+      - key: ORGANIZER_SIGNUP_CODE
+        generateValue: true
+      - key: STAFF_SIGNUP_CODE
+        generateValue: true
       - key: ORGANIZER_EMAIL
         sync: false
       - key: ORGANIZER_PASSWORD

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-test("signup cannot self-select a privileged role", async () => {
+test("privileged signup needs the access code; attendee signup is open", async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "g77-auth-"));
   process.env.DB_PATH = path.join(tempDir, "test.db");
   const [{ initDb, db }, auth] = await Promise.all([
@@ -13,11 +13,23 @@ test("signup cannot self-select a privileged role", async () => {
   ]);
   initDb();
 
+  process.env.STAFF_SIGNUP_CODE = "staff-secret";
+  process.env.ORGANIZER_SIGNUP_CODE = "org-secret";
+  const base = { name: "Pro", password: "password123" };
+  assert.throws(() => auth.signup({ ...base, email: "s@example.com", role: "staff" }),
+    (error) => error.code === "VALIDATION_ERROR");
+  assert.throws(() => auth.signup({ ...base, email: "s@example.com", role: "staff", accessCode: "wrong" }),
+    (error) => error.code === "VALIDATION_ERROR");
+  assert.throws(() => auth.signup({ ...base, email: "s@example.com", role: "admin", accessCode: "x" }),
+    (error) => error.code === "VALIDATION_ERROR");
+  assert.equal(auth.signup({ ...base, email: "s@example.com", role: "staff", accessCode: "staff-secret" }).user.role, "staff");
+  assert.equal(auth.login({ email: "s@example.com", password: "password123" }).user.role, "staff");
+  assert.equal(auth.signup({ ...base, email: "o@example.com", role: "organizer", accessCode: "org-secret" }).user.role, "organizer");
+
   const signup = auth.signup({
     name: "Attendee",
     email: "Attendee@Example.com",
     password: "password123",
-    role: "staff",
   });
   assert.equal(signup.user.role, "attendee");
   assert.equal(db.prepare(`SELECT role FROM users WHERE email=?`).get("attendee@example.com").role, "attendee");

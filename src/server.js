@@ -25,7 +25,14 @@ const mime = {
   ".js": "text/javascript",
   ".json": "application/json",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".webp": "image/webp",
 };
+
+const pageAliases = new Set(["/login", "/login.html", "/signup", "/signup.html", "/auth", "/auth.html"]);
 
 setInterval(() => {
   expirePendingBookings();
@@ -38,6 +45,9 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'");
+  if (url.pathname.startsWith("/api/") || url.pathname === "/health") {
+    res.setHeader("Cache-Control", "no-store");
+  }
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
@@ -90,16 +100,38 @@ const server = http.createServer(async (req, res) => {
     return res.end(JSON.stringify({ error: "NOT_FOUND", message: "API route not found." }));
   }
 
-  let filePath = path.join(publicDir, url.pathname === "/" ? "index.html" : url.pathname);
-  if (!filePath.startsWith(publicDir)) {
+  if (pageAliases.has(url.pathname)) {
+    res.writeHead(302, { Location: "/pages/auth.html", "Cache-Control": "no-store" });
+    return res.end();
+  }
+
+  let filePath = path.join(publicDir, url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname));
+  if (!filePath.startsWith(publicDir + path.sep) && filePath !== publicDir) {
     res.writeHead(403);
     return res.end("Forbidden");
   }
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    // A missing file with an extension is a real 404; only extension-less paths fall back to the home page.
+    if (path.extname(url.pathname)) {
+      res.writeHead(404, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
+      return res.end("Not found");
+    }
     filePath = path.join(publicDir, "index.html");
   }
   const extension = path.extname(filePath);
-  res.writeHead(200, { "Content-Type": mime[extension] || "text/plain" });
+  const stat = fs.statSync(filePath);
+  const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+  // Always revalidate so every tab and every CDN edge serves the latest deploy.
+  const headers = {
+    "Content-Type": `${mime[extension] || "text/plain"}${[".html", ".css", ".js", ".json"].includes(extension) ? "; charset=utf-8" : ""}`,
+    "Cache-Control": "no-cache",
+    ETag: etag,
+  };
+  if (req.headers["if-none-match"] === etag) {
+    res.writeHead(304, headers);
+    return res.end();
+  }
+  res.writeHead(200, { ...headers, "Content-Length": stat.size });
   fs.createReadStream(filePath).pipe(res);
 });
 

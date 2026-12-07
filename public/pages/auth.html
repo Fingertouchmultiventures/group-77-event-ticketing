@@ -20,9 +20,17 @@
       <form id="signupForm">
         <label>Name<input id="signupName" required></label><label>Email<input id="signupEmail" type="email" required></label>
         <label>Password<div class="password-field"><input id="signupPassword" type="password" minlength="8" required><button class="btn btn-outline password-toggle" type="button" data-password-toggle="signupPassword" aria-label="Show password" aria-pressed="false">Show</button></div></label>
+        <label>I am an
+          <select id="signupRole">
+            <option value="attendee">Attendee (I want to book tickets)</option>
+            <option value="organizer">Organizer (I run events)</option>
+            <option value="staff">Staff (I scan tickets at the door)</option>
+          </select>
+        </label>
+        <label id="signupCodeLabel" hidden>Access code<input id="signupAccessCode" type="password" autocomplete="off" placeholder="Provided by the event organizer"></label>
         <button class="btn btn-gold" type="submit">Sign up</button>
       </form>
-      <p class="role-note">New sign-ups start as attendee accounts. An organizer can assign organizer or staff roles from the Organizer dashboard.</p>
+      <p class="role-note">Organizer and staff accounts need an access code. Attendees can sign up freely.</p>
     </section>
     <section class="auth-card"><h2>Sign in</h2><p id="loginError" class="error" hidden></p>
       <form id="loginForm"><label>Email<input id="loginEmail" type="email" required></label><label>Password<div class="password-field"><input id="loginPassword" type="password" required><button class="btn btn-outline password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">Show</button></div></label><button class="btn btn-gold" type="submit">Sign in</button></form>
