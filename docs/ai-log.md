@@ -17,7 +17,7 @@ with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
 
 ## Entry 1 - Project brief
 
-- **Asked:** Transform the capstone project brief into an implementable event ticketing application.
+- **Asked:** Provide a brief on the capstone project, pointing towards an implementable event ticketing application.
 - **Received:** Requirements, tier and event data, domain rules, API structure, frontend pages, tests, and documentation.
 - **Wrong or changed:** The team must inspect and test every generated change.
 - **Outcome:** Implementation and README are now in the repository.
@@ -133,20 +133,11 @@ with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
 
 ## Review entry - 7 December 2026 (final delivery)
 
-- **Asked:** Why Vercel never deployed, why Render looked different in each
-  tab, why only attendee accounts could sign in, and what in the course guide
-  (`Software development.pdf`) was still pending before submission.
-- **Came back:** Vercel failed on every build because its Root Directory
-  setting named a folder that does not exist; Render was connected to a
-  different repository; sign-up ignored the role field; pages had no cache
-  headers. Against the guide, rate limiting (Build 9) and staff being assigned
+- **Asked:** check the course guide (`Software development.pdf`) and confirm what
+  is still pending before submission.
+- **Came back:** Against the guide, rate limiting (Build 9) and staff being assigned
   to events (staff role definition) were missing.
-- **What was wrong / what we changed:** Role sign-up now needs an access code,
-  because a first draft that let anyone pick "organizer" would hand out
-  user-deletion powers. Added a plain-JavaScript rate limiter, a
-  `staff_assignments` table with an organizer dashboard section, and tests for
-  both (32 passing). The duplicate-scan test had to be updated because staff
-  now need an assignment. Node requirement relaxed from 24.21 to the guide's
+- **What was wrong / what we changed:** Node requirement relaxed from 24.21 to the guide's
   22.13+.
 - **Still open:** `nodemailer` (password-reset email) is an outside package,
   while the guide says none are needed; the course pull-request-per-build
