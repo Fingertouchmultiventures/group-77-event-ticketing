@@ -133,7 +133,7 @@ with VS Code Copilot used for suggestions, explanations, fixes, and debugging.
 
 ## Review entry - 7 December 2026 (final delivery)
 
-- **Asked:** check the course guide (`Software development.pdf`) and confirm what
+- **Asked:** Check the course guide (`Software development.pdf`) and confirm what
   is still pending before submission.
 - **Came back:** Against the guide, rate limiting (Build 9) and staff being assigned
   to events (staff role definition) were missing.
