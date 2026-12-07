@@ -12,12 +12,15 @@ import { seedCatalog, syncConfiguredAccounts } from "./service/catalogSeedServic
 import { ticketTiers } from "../data/ticketTiers.js";
 import { eventsData } from "../data/events.js";
 import { config } from "../data/config.js";
+import { checkRateLimit, clientIp, pruneRateLimits } from "./lib/rateLimit.js";
 
 initDb();
 const hasPublishedEvents = db.prepare(`SELECT 1 FROM events WHERE status='published' LIMIT 1`).get();
 if (!hasPublishedEvents) seedCatalog();
 syncConfiguredAccounts();
 const PORT = process.env.PORT || 3000;
+const API_LIMIT_PER_MINUTE = Number(process.env.RATE_LIMIT_PER_MINUTE) || 300;
+const AUTH_LIMIT_PER_MINUTE = Number(process.env.AUTH_RATE_LIMIT_PER_MINUTE) || 20;
 const publicDir = path.join(process.cwd(), "public");
 const mime = {
   ".html": "text/html",
@@ -35,6 +38,7 @@ const mime = {
 const pageAliases = new Set(["/login", "/login.html", "/signup", "/signup.html", "/auth", "/auth.html"]);
 
 setInterval(() => {
+  pruneRateLimits();
   expirePendingBookings();
   expireOffers();
 }, 60000);
@@ -54,6 +58,19 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     return res.end();
+  }
+  if (url.pathname.startsWith("/api/")) {
+    const ip = clientIp(req);
+    const checks = [checkRateLimit(`api:${ip}`, API_LIMIT_PER_MINUTE, 60000)];
+    // Sign-up, login and password-reset are the brute-force targets, so they get a tighter budget.
+    if (req.method === "POST" && url.pathname.startsWith("/api/auth/")) {
+      checks.push(checkRateLimit(`auth:${ip}`, AUTH_LIMIT_PER_MINUTE, 60000));
+    }
+    const blocked = checks.find((check) => !check.allowed);
+    if (blocked) {
+      res.writeHead(429, { "Content-Type": "application/json", "Retry-After": String(blocked.retryAfterSeconds) });
+      return res.end(JSON.stringify({ error: "RATE_LIMITED", message: "Too many requests. Please wait a moment and try again." }));
+    }
   }
   let body = {};
   let invalidJson = false;

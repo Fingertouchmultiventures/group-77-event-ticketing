@@ -219,4 +219,93 @@ document.getElementById("roleForm").addEventListener("submit", async (event) => 
   }
 });
 
+function authHeaders() {
+  return { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+}
+
+function fillSelect(select, items, label, value, emptyText) {
+  select.replaceChildren();
+  if (!items.length) {
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = emptyText;
+    select.appendChild(none);
+    return;
+  }
+  for (const item of items) {
+    const option = document.createElement("option");
+    option.value = value(item);
+    option.textContent = label(item);
+    select.appendChild(option);
+  }
+}
+
+async function loadAssignments() {
+  const list = document.getElementById("assignmentsList");
+  const actionError = document.getElementById("assignError");
+  try {
+    const response = await fetch(`${window.G77_API_BASE}/api/organizer/staff-assignments`, { headers: authHeaders() });
+    if (!response.ok) return;
+    const data = await response.json();
+    fillSelect(document.getElementById("assignEvent"), data.events, (e) => e.title, (e) => e.id, "No events yet");
+    fillSelect(document.getElementById("assignStaff"), data.staff, (s) => `${s.name || "Staff"} (${s.email})`, (s) => s.email, "No staff accounts yet");
+    list.replaceChildren();
+    if (!data.assignments.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No staff assigned yet.";
+      list.appendChild(empty);
+      return;
+    }
+    for (const item of data.assignments) {
+      const row = document.createElement("div");
+      row.className = "user-row";
+      const info = document.createElement("span");
+      info.textContent = `${item.event_title} \u2014 ${item.staff_name || "Staff"} (${item.staff_email})`;
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "btn btn-outline";
+      removeBtn.textContent = "Remove";
+      removeBtn.addEventListener("click", async () => {
+        hideMessage(actionError);
+        const res = await fetch(
+          `${window.G77_API_BASE}/api/organizer/staff-assignments/${encodeURIComponent(item.event_id)}/${encodeURIComponent(item.staff_id)}`,
+          { method: "DELETE", headers: authHeaders() },
+        );
+        if (!res.ok) return showMessage(actionError, (await res.json()).message);
+        loadAssignments();
+      });
+      row.append(info, removeBtn);
+      list.appendChild(row);
+    }
+  } catch {
+    list.textContent = "";
+  }
+}
+
+document.getElementById("assignForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("assignError");
+  const success = document.getElementById("assignSuccess");
+  hideMessage(error);
+  hideMessage(success);
+  try {
+    const response = await fetch(`${window.G77_API_BASE}/api/organizer/staff-assignments`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({
+        eventId: document.getElementById("assignEvent").value,
+        staffEmail: document.getElementById("assignStaff").value,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) return showMessage(error, data.message);
+    showMessage(success, `${data.staff.email} can now scan tickets for ${data.eventTitle}.`);
+    loadAssignments();
+  } catch {
+    showMessage(error, "Could not reach the server. Please try again.");
+  }
+});
+
 loadUsers();
+loadAssignments();

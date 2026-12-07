@@ -10,6 +10,7 @@ export const Errors = {
   notFound: (what = "Item") => new DomainError("NOT_FOUND", `${what} was not found.`),
   validation: (message) => new DomainError("VALIDATION_ERROR", message),
   forbidden: () => new DomainError("FORBIDDEN", "You are not allowed to do this."),
+  notAssigned: () => new DomainError("FORBIDDEN", "You are not assigned to this event."),
   unauthorized: () => new DomainError("UNAUTHORIZED", "Please sign in first."),
   invalidCredentials: () => new DomainError("INVALID_CREDENTIALS", "Invalid email or password."),
   invalidResetToken: () => new DomainError("INVALID_RESET_TOKEN", "This password reset link is invalid or expired."),

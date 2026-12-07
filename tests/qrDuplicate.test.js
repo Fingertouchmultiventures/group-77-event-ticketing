@@ -25,6 +25,9 @@ test("QR check-in rejects a duplicate scan", async () => {
   db.prepare(`INSERT INTO bookings (id,ref,user_id,tier_id,qty,total_kobo,status,created_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?)`)
     .run("booking-1", "G77-TEST123", "user-1", "tier-1", 1, 400000, "paid", Date.now(), Date.now() + 600000);
 
+  db.prepare(`INSERT INTO staff_assignments (event_id, staff_id) VALUES (?,?)`).run("event-1", "staff-1");
+  db.prepare(`INSERT INTO staff_assignments (event_id, staff_id) VALUES (?,?)`).run("event-1", "staff-2");
+
   const qr = qrLib.makeQrPayload("G77-TEST123", "event-1");
   const scans = await Promise.all([
     Promise.resolve().then(() => checkin.scanQr(qr, "staff-1")),

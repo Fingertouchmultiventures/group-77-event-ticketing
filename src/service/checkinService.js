@@ -18,6 +18,9 @@ export function scanQr(qr, staffId) {
     JOIN events e ON e.id=t.event_id WHERE b.ref = ?`).get(parsed.bookingRef);
   if (!booking) throw Errors.notFound("Booking");
   if (booking.event_id !== parsed.eventId) throw Errors.badSignature();
+  const assigned = db.prepare(`SELECT 1 FROM staff_assignments WHERE event_id = ? AND staff_id = ?`)
+    .get(booking.event_id, staffId);
+  if (!assigned) throw Errors.notAssigned();
   if (booking.status !== "paid") throw Errors.validation("Only paid tickets can be checked in.");
   if (db.prepare(`SELECT * FROM checkins WHERE booking_id = ?`).get(booking.id)) {
     throw Errors.alreadyCheckedIn();

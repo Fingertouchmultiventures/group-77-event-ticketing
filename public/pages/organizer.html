@@ -59,6 +59,19 @@
   </div>
 
   <section class="auth-card" style="margin-top:24px">
+    <h2>Assign staff to events</h2>
+    <p class="muted">Staff can only scan tickets for the events you assign them to.</p>
+    <p id="assignError" class="error" hidden></p>
+    <p id="assignSuccess" class="success" hidden></p>
+    <form id="assignForm">
+      <label>Event<select id="assignEvent" required></select></label>
+      <label>Staff member<select id="assignStaff" required></select></label>
+      <button class="btn btn-gold" type="submit">Assign staff</button>
+    </form>
+    <div id="assignmentsList" style="margin-top:16px"></div>
+  </section>
+
+  <section class="auth-card" style="margin-top:24px">
     <div class="session-banner" style="margin-bottom:10px">
       <div>
         <h2 style="margin:0">Users data</h2>

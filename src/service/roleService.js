@@ -45,6 +45,9 @@ export function assignRoleByEmail(email, role) {
       throw Errors.validation("Cannot change the catalog owner's role while they own seeded events.");
     }
     db.prepare(`UPDATE users SET role=? WHERE id=?`).run(role, user.id);
+    if (role !== "staff") {
+      db.prepare(`DELETE FROM staff_assignments WHERE staff_id=?`).run(user.id);
+    }
     if (role === "organizer") {
       claimCatalogOwnershipIfUnset(user.id);
     }
@@ -128,6 +131,7 @@ export function deleteUserById(targetUserId, actingUserId) {
     }
 
     db.prepare(`DELETE FROM password_reset_tokens WHERE user_id=?`).run(targetUserId);
+    db.prepare(`DELETE FROM staff_assignments WHERE staff_id=?`).run(targetUserId);
     db.prepare(`DELETE FROM waitlist WHERE user_id=?`).run(targetUserId);
     db.prepare(`DELETE FROM checkins WHERE booking_id IN (SELECT id FROM bookings WHERE user_id=?) OR staff_id=?`)
       .run(targetUserId, targetUserId);
@@ -152,4 +156,47 @@ export function listUsers() {
     LEFT JOIN bookings b ON b.user_id = u.id
     GROUP BY u.id
     ORDER BY CASE u.role WHEN 'organizer' THEN 0 WHEN 'staff' THEN 1 ELSE 2 END, u.email ASC`).all();
+}
+
+/**
+ * Lists the organizer's events, all staff accounts, and the current staff-to-event assignments.
+ */
+export function listStaffAssignments(organizerId) {
+  const events = db.prepare(`SELECT id, title FROM events
+    WHERE organizer_id=? AND status != 'archived' ORDER BY starts_at, title`).all(organizerId);
+  const staff = db.prepare(`SELECT id, name, email FROM users WHERE role='staff' ORDER BY email`).all();
+  const assignments = db.prepare(`SELECT a.event_id, a.staff_id, e.title AS event_title,
+      u.name AS staff_name, u.email AS staff_email
+    FROM staff_assignments a
+    JOIN events e ON e.id = a.event_id
+    JOIN users u ON u.id = a.staff_id
+    WHERE e.organizer_id=? ORDER BY e.starts_at, u.email`).all(organizerId);
+  return { events, staff, assignments };
+}
+
+/**
+ * Lets staff scan tickets for one of the organizer's own events.
+ */
+export function assignStaffToEvent(organizerId, { eventId, staffEmail } = {}) {
+  const cleanEmail = typeof staffEmail === "string" ? staffEmail.trim().toLowerCase() : "";
+  if (!eventId || !cleanEmail) {
+    throw Errors.validation("An event and a staff email are required.");
+  }
+  const event = db.prepare(`SELECT id, title FROM events WHERE id=? AND organizer_id=?`).get(eventId, organizerId);
+  if (!event) throw Errors.notFound("Event");
+  const staff = db.prepare(`SELECT id, name, email, role FROM users WHERE email=?`).get(cleanEmail);
+  if (!staff) throw new DomainError("NOT_FOUND", `No account found for ${cleanEmail}.`);
+  if (staff.role !== "staff") throw Errors.validation("That account does not have the staff role.");
+  db.prepare(`INSERT OR IGNORE INTO staff_assignments (event_id, staff_id) VALUES (?,?)`).run(event.id, staff.id);
+  return { eventId: event.id, eventTitle: event.title, staff: { id: staff.id, name: staff.name, email: staff.email } };
+}
+
+/**
+ * Removes a staff member from one of the organizer's own events.
+ */
+export function removeStaffAssignment(organizerId, eventId, staffId) {
+  const event = db.prepare(`SELECT id FROM events WHERE id=? AND organizer_id=?`).get(eventId, organizerId);
+  if (!event) throw Errors.notFound("Event");
+  const result = db.prepare(`DELETE FROM staff_assignments WHERE event_id=? AND staff_id=?`).run(eventId, staffId);
+  return { removed: Number(result.changes) };
 }

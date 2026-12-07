@@ -73,7 +73,11 @@ with the attendee role
 - Passwords must contain at least eight characters.
 - Duplicate email addresses are rejected.
 - Passwords are stored only as secure hashes.
-- Organizer and staff roles must be assigned by an operator after signup.
+- Attendees can sign up freely. Organizer and staff sign-up is available from
+  the same form but requires the matching access code
+  (`ORGANIZER_SIGNUP_CODE` / `STAFF_SIGNUP_CODE`), which only the project owner
+  sets on the server. Unknown roles and wrong codes are rejected.
+- Organizers can also create accounts and change roles from their dashboard.
 
 ### US-04: Reserve a ticket
 
@@ -159,6 +163,8 @@ checked in once.
 - Invalid QR signatures are rejected.
 - Unknown or unpaid bookings are rejected.
 - Repeat scans are rejected.
+- Staff can only scan tickets for events an organizer has assigned them to
+  (Organizer dashboard, "Assign staff to events"); other scans return 403.
 - Successful check-in records the staff member and scan time.
 
 ### US-09: Manage event bookings
@@ -296,10 +302,25 @@ dashboard.
 - Reset requests are rate-limited per account. The same confirmation is shown
   whether or not an email address belongs to an account.
 
+### Security notes
+
+- API requests are rate-limited per client address (300 per minute, and 20 per
+  minute for sign-up, login and password-reset). Over the limit the API answers
+  HTTP 429 with a `Retry-After` header. Override with `RATE_LIMIT_PER_MINUTE`
+  and `AUTH_RATE_LIMIT_PER_MINUTE`.
+- Pages are served with `Cache-Control: no-cache` so every browser tab picks up
+  the latest deployment; API responses are `no-store`.
+- Set `ORGANIZER_SIGNUP_CODE` and `STAFF_SIGNUP_CODE` in production; without
+  them organizer and staff self-sign-up is refused.
+
 ## Live deployments
 
-- Vercel frontend: https://public-psi-flame-95.vercel.app
+- Vercel frontend (static `public/` site, calls the Render API): https://group-77-event-ticketing.vercel.app
 - Render backend: https://group-77-event-ticketing.onrender.com
+
+Vercel serves `public/` as a static site with no build step; the Render service
+serves both the API and the same pages. Connect the Render service to this
+repository's `main` branch so both always run the same code.
 
 The Render service seeds the event catalog on startup before serving requests.
 
